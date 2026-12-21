@@ -1,0 +1,6 @@
+# Never commit private keys, decrypted logs or downloaded artifacts.
+*.key
+*.p7m
+*.zip
+*.pfx
+*.p12

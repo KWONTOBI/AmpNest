@@ -1,0 +1,676 @@
+name: Windows
+
+# AmpNest for Windows (MSI + EXE), built on this PUBLIC repository's free GitHub-hosted runners.
+#
+# What is where
+#  - This repository holds no app source. The source is the PRIVATE repo KWONTOBI/twoplusone-android; each run checks
+#    out the ref given by the input source_ref into ./src with a READ-ONLY deploy key (secret AMPNEST_SRC_DEPLOY_KEY).
+#  - The steps are the Windows job of the private repo's "Desktop release" workflow (desktop-windows.yml +
+#    desktop-release.yml), same runner image, JDKs, Visual Studio 2026 clang-cl, Ninja/CMake build of geminam.dll,
+#    ctest, Gradle tests, jpackage MSI/EXE, check-package.ps1, selftests, smoke tests and the clean-runner install
+#    test. Left out: code signing (no certificate yet) and the macOS DMG (the Mac app ships through the App Store).
+#  - Logs of public repositories are world-readable. Every build and test command runs through Invoke-Quiet
+#    (build/windows/AmpNestCi.psm1): its full output goes to log files, the console shows only step name, ok/FAILED,
+#    counts and timings. The log files and test reports are zipped and ENCRYPTED for build/log-cert.pem before upload;
+#    only the owner's Mac has the key (build/decrypt-logs.sh). The private source and build folders are never uploaded.
+#
+# Modes (input mode)
+#  test           native build + ctest + engine checks + desktop unit tests. No installers. (~15 min)
+#  installer      test + app image, MSI + EXE, package checks, snapshots, selftests, smoke tests, SHA256SUMS.txt,
+#                 install / upgrade / uninstall test on a second clean runner. Installers kept 2 days. (~30 min)
+#  draft-release  installer + a DRAFT release "AmpNest <version>" in this repo with the installers and SHA256SUMS.txt.
+#                 Drafts are visible only to people with write access; the owner publishes it by hand.
+#
+# Only manual runs (workflow_dispatch). No push / pull_request / schedule triggers: nothing runs on its own, and a
+# fork's pull request can never start a run that sees the deploy key. No caches are saved (a cache in a public repo
+# could hand compiled private code to other workflow runs).
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Branch, tag or commit of the private source repo to build"
+        type: string
+        default: windows-port
+      mode:
+        description: "test = tests only; installer = MSI + EXE (artifact, 2 days); draft-release = installer + DRAFT GitHub release"
+        type: choice
+        options:
+          - test
+          - installer
+          - draft-release
+        default: installer
+      version:
+        description: "Optional. Expected version (e.g. 1.0.95). When set, the run stops unless the source builds exactly this version."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Same values as the private desktop-windows.yml (paths are relative to ./src).
+  GEMI_NATIVE_DIR: build-native
+  GEMI_GRADLE_JDKS: -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+  GEMI_APP_IMAGE: desktopApp/build/compose/binaries/main/app/AmpNest
+  GEMI_EXE: desktopApp/build/compose/binaries/main/app/AmpNest/AmpNest.exe
+  AMPNEST_CI: ${{ github.workspace }}/build/windows/AmpNestCi.psm1
+  AMPNEST_LOG_CERT: ${{ github.workspace }}/build/log-cert.pem
+
+jobs:
+  windows:
+    # The same image the private release used (Windows Server 2025 + Visual Studio 2026, clang-cl 22). windows-latest
+    # points at this image today; the explicit label keeps the toolchain from moving under a release.
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      source_sha: ${{ steps.version.outputs.source_sha }}
+      old_version: ${{ steps.older.outputs.old_version }}
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: src
+    steps:
+      - name: Checkout (this public repo)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Inputs reach the script only through environment variables (never pasted into the script text).
+      - name: Check inputs and the deploy key secret
+        working-directory: .
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+          WANT_VERSION: ${{ inputs.version }}
+          MODE: ${{ inputs.mode }}
+          HAVE_KEY: ${{ secrets.AMPNEST_SRC_DEPLOY_KEY != '' }}
+        run: |
+          if ($env:HAVE_KEY -ne 'true') {
+            Write-Host "::error::Secret AMPNEST_SRC_DEPLOY_KEY is missing (Settings > Secrets and variables > Actions). See BUILD-NOTES.md."
+            exit 1
+          }
+          if ($env:SOURCE_REF -notmatch '^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$') { Write-Host "::error::source_ref has unexpected characters"; exit 1 }
+          if ($env:WANT_VERSION -and $env:WANT_VERSION -notmatch '^\d+\.\d+\.\d+$') { Write-Host "::error::version must look like 1.0.95"; exit 1 }
+          Import-Module $env:AMPNEST_CI -Force
+          $null = Get-LogDir
+          Write-Public "mode: $env:MODE, source_ref: $env:SOURCE_REF, expected version: $(if ($env:WANT_VERSION) { $env:WANT_VERSION } else { '(any)' })"
+
+      # Full history: the desktop version's BUILD number is the commit count of the source.
+      - name: Checkout (private source, read-only deploy key)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: KWONTOBI/twoplusone-android
+          ref: ${{ inputs.source_ref }}
+          path: src
+          ssh-key: ${{ secrets.AMPNEST_SRC_DEPLOY_KEY }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      # JDK 25 = Gradle daemon; JDK 21 = desktop toolchain and the JNI headers for geminam.dll (last = JAVA_HOME).
+      # No dependency cache (see the header).
+      - name: Set up JDKs (Temurin 25 + 21)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            21
+
+      - name: Desktop version
+        id: version
+        env:
+          WANT_VERSION: ${{ inputs.version }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          $state = @{}
+          Invoke-Quiet -Name 'desktop-version' -Script {
+            $out = @(.\gradlew.bat -q --console=plain "-Pgemi.desktopOnly=true" "-Pgemi.skipNative=true" "$env:GEMI_GRADLE_JDKS" :desktopApp:printDesktopVersion 2>&1 | ForEach-Object { "$_" })
+            $out
+            Assert-Exit 'printDesktopVersion'
+            $state.version = @($out | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^\d+\.\d+\.\d+$' }) | Select-Object -Last 1
+            if (-not $state.version) { throw "printDesktopVersion printed no MAJOR.MINOR.BUILD version" }
+            $state.sha = (git rev-parse HEAD).Trim()
+            Assert-Exit 'git rev-parse'
+          }
+          $ver = $state.version
+          if ($env:WANT_VERSION -and $env:WANT_VERSION -ne $ver) {
+            Write-Host "::error::The source builds version $ver, but the input version is $env:WANT_VERSION. Nothing was built."
+            exit 1
+          }
+          Write-Public "Desktop version: $ver (source commit $($state.sha.Substring(0, 10)))"
+          "GEMI_DESKTOP_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "source_sha=$($state.sha)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Add-PublicSummary "### AmpNest $ver (Windows)`n`n- Source commit: ``$($state.sha.Substring(0, 10))```n- Mode: $env:MODE"
+
+      # Parse check (and PSScriptAnalyzer errors when the image has it) of the private packaging scripts.
+      - name: Lint packaging scripts
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          Invoke-Quiet -Name 'lint-packaging-scripts' -Script {
+            $scripts = @(Get-ChildItem desktopApp/packaging/windows/*.ps1 | ForEach-Object { $_.FullName })
+            foreach ($script in $scripts) {
+              $tokens = $null; $errors = $null
+              $null = [System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$errors)
+              if ($errors) { $errors | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }; throw "$script does not parse" }
+              Write-Host "parses: $script"
+            }
+            if (Get-Module -ListAvailable -Name PSScriptAnalyzer) {
+              $found = @($scripts | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Severity Warning, Error -ExcludeRule PSAvoidUsingWriteHost })
+              $found | Format-Table ScriptName, Severity, Line, RuleName, Message -AutoSize -Wrap | Out-String -Width 220 | Write-Host
+              if (@($found | Where-Object { "$($_.Severity)" -eq 'Error' }).Count -gt 0) { throw "PSScriptAnalyzer reported errors" }
+            }
+          }
+
+      # geminam.dll + engine_render, link_probe, dsp/core tests, device_probe, decode_probe, AmpNestPluginScan.exe
+      # (Ninja + clang-cl + lld-link, static CRT, x64), ctest and check-dll.ps1. WASAPI audio only.
+      - name: Native build + ctest + DLL checks (build-windows.ps1, Release)
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          New-Item -ItemType Directory -Force ci-out | Out-Null
+          Invoke-Quiet -Name 'native-build' -Script {
+            ./desktopApp/native/ci/build-windows.ps1 -BuildDir $env:GEMI_NATIVE_DIR -Config Release
+            if (-not (Test-Path "$env:GEMI_NATIVE_DIR/geminam.dll")) { throw "geminam.dll missing" }
+          }
+          # Read the log only after the block has closed it.
+          $nativeLog = Get-Content (Join-Path (Get-LogDir) 'native-build.log') -Raw
+          if ($nativeLog -notmatch 'check-dll: OK') { Write-Host "::error::check-dll.ps1 did not report OK (see the encrypted logs)"; exit 1 }
+          $m = [regex]::Match($nativeLog, '(\d+)% tests passed, (\d+) tests failed out of (\d+)')
+          if ($m.Success) { Write-Public "ctest: $($m.Groups[3].Value) tests, $($m.Groups[2].Value) failed" }
+          Write-Public "geminam.dll: $((Get-Item "$env:GEMI_NATIVE_DIR/geminam.dll").Length) bytes"
+
+      - name: engine_render x2 (determinism) + parity vs macOS arm64 golden
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          Invoke-Quiet -Name 'engine-render-determinism' -Script {
+            $exe = "$env:GEMI_NATIVE_DIR/engine_render.exe"
+            & $exe --fixtures desktopApp/native/tests/fixtures --work "$env:RUNNER_TEMP/render1" --out ci-out/render_win_x64_1.f32
+            Assert-Exit 'engine_render (1)'
+            & $exe --fixtures desktopApp/native/tests/fixtures --work "$env:RUNNER_TEMP/render2" --out ci-out/render_win_x64_2.f32
+            Assert-Exit 'engine_render (2)'
+            & $exe --compare-files ci-out/render_win_x64_1.f32 ci-out/render_win_x64_2.f32 --tol-max 0 --tol-rms-db -300
+            Assert-Exit 'determinism compare'
+          }
+          Invoke-Quiet -Name 'engine-render-parity' -Script {
+            & "$env:GEMI_NATIVE_DIR/engine_render.exe" --compare desktopApp/native/tests/golden/engine_render_48k.f32 --in ci-out/render_win_x64_1.f32 --report ci-out/parity.json
+            Assert-Exit 'parity compare'
+          }
+
+      - name: device_probe + decode_probe
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          Invoke-Quiet -Name 'device-probe' -Script {
+            & "$env:GEMI_NATIVE_DIR/device_probe.exe" --version
+            Assert-Exit 'device_probe --version'
+            & "$env:GEMI_NATIVE_DIR/device_probe.exe" --list
+            Assert-Exit 'device_probe --list'
+          }
+          $state = @{ m4aSkipped = $false }
+          Invoke-Quiet -Name 'decode-probe' -Script {
+            $files = Get-ChildItem desktopApp/native/tests/fixtures/decode -File | ForEach-Object { $_.FullName }
+            $out = @(& "$env:GEMI_NATIVE_DIR/decode_probe.exe" --work "$env:RUNNER_TEMP/decode" @files 2>&1 | ForEach-Object { "$_" })
+            $out
+            Assert-Exit 'decode_probe'
+            $log = $out -join "`n"
+            foreach ($f in @("sine_48k.wav", "sine_44k.flac")) {
+              foreach ($where in @("ascii", "hangul-dir")) {
+                if ($log -notmatch [regex]::Escape("PASS $f [$where]")) { throw "$f [$where] did not pass" }
+              }
+            }
+            $state.m4aSkipped = $log -match "SKIP sine_44k.m4a"
+          }
+          if ($state.m4aSkipped) { Write-Public "decode_probe: m4a skipped (no Media Foundation AAC decoder on this runner image)" }
+
+      - name: Unit tests (desktop)
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          Invoke-Quiet -Name 'unit-tests' -Script {
+            .\gradlew.bat --console=plain "-Pgemi.desktopOnly=true" "-Pgemi.nativePrebuilt=$env:GEMI_NATIVE_DIR" --stacktrace "$env:GEMI_GRADLE_JDKS" :shared:desktopTest :desktopApp:test
+            Assert-Exit 'Gradle :shared:desktopTest :desktopApp:test'
+            $xml = [xml](Get-Content "shared/build/test-results/desktopTest/TEST-com.queenkr.geminam.AudioFileDecoderDesktopTest.xml")
+            $suite = $xml.testsuite
+            Write-Host "AudioFileDecoderDesktopTest: $($suite.tests) tests, $($suite.skipped) skipped, $($suite.failures) failures"
+            if ([int]$suite.skipped -ge [int]$suite.tests) { throw "AudioFileDecoderDesktopTest was skipped entirely (geminam.dll not passed?)" }
+          }
+          $t = Get-JUnitTotals @('shared/build/test-results/desktopTest', 'desktopApp/build/test-results/test')
+          Write-Public "desktop unit tests: $($t.tests) tests in $($t.suites) classes, $($t.failures) failures, $($t.errors) errors, $($t.skipped) skipped"
+          Add-PublicSummary "- Desktop unit tests: $($t.tests) tests, $($t.failures + $t.errors) failed, $($t.skipped) skipped"
+
+      # ---- installer / draft-release only from here ----
+
+      # TEST ONLY, never shipped: an OLDER MSI (BUILD - 1) of the same code for the install test's upgrade and
+      # downgrade cases. Built BEFORE the real app image (the App image step checks the image is this version).
+      - name: Older test installer (upgrade-from, BUILD - 1, test only)
+        id: older
+        if: inputs.mode != 'test'
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          $p = $env:GEMI_DESKTOP_VERSION.Split('.')
+          $build = [int]$p[2]
+          if ($build -le 0) { Write-Public "BUILD is 0: no older version; the install test skips upgrade / downgrade"; exit 0 }
+          $old = "$($p[0]).$($p[1]).$($build - 1)"
+          Invoke-Quiet -Name 'older-test-installer' -Script {
+            .\gradlew.bat --console=plain "-Pgemi.desktopOnly=true" "-Pgemi.nativePrebuilt=$env:GEMI_NATIVE_DIR" "-Pgemi.desktopVersion=$old" --stacktrace "$env:GEMI_GRADLE_JDKS" :desktopApp:createDistributable :desktopApp:packageMsi
+            Assert-Exit 'Gradle older test installer'
+            $cfg = Join-Path $env:GEMI_APP_IMAGE 'app/AmpNest.cfg'
+            if (-not (Select-String -LiteralPath $cfg -SimpleMatch "java-options=-Djpackage.app-version=$old" -Quiet)) { throw "the older test image is not version $old" }
+            $msiDir = 'desktopApp/build/compose/binaries/main/msi'
+            $msis = @(Get-ChildItem "$msiDir/*.msi")
+            if ($msis.Count -ne 1 -or $msis[0].Name -ne "AmpNest-$old.msi") { throw "expected only AmpNest-$old.msi, found: $($msis.Name -join ', ')" }
+            New-Item -ItemType Directory -Force ci-out/upgrade-from | Out-Null
+            Move-Item $msis[0].FullName ci-out/upgrade-from/
+            Remove-Item $msiDir -Recurse -Force
+          }
+          Write-Public "older test installer (not shipped): $old"
+          "old_version=$old" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: App image (createDistributable) + runtime modules
+        if: inputs.mode != 'test'
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          Invoke-Quiet -Name 'app-image' -Script {
+            .\gradlew.bat --console=plain "-Pgemi.desktopOnly=true" "-Pgemi.nativePrebuilt=$env:GEMI_NATIVE_DIR" --stacktrace "$env:GEMI_GRADLE_JDKS" :desktopApp:createDistributable
+            Assert-Exit 'Gradle createDistributable'
+            if (-not (Test-Path $env:GEMI_EXE)) { throw "no $env:GEMI_EXE after createDistributable" }
+            $cfg = Join-Path $env:GEMI_APP_IMAGE 'app/AmpNest.cfg'
+            $want = "java-options=-Djpackage.app-version=$env:GEMI_DESKTOP_VERSION"
+            $got = @(Get-Content $cfg | ForEach-Object { $_.Trim() } | Where-Object { $_ -like 'java-options=-Djpackage.app-version=*' })
+            if ($got.Count -ne 1 -or $got[0] -ne $want) { throw "app image cfg has '$($got -join ' | ')', expected '$want' (stale image?)" }
+          }
+          # jdeps over the app's jars: every JDK module it needs must be in nativeDistributions.modules(...).
+          Invoke-Quiet -Name 'runtime-modules' -Script {
+            $out = @(.\gradlew.bat --console=plain "-Pgemi.desktopOnly=true" "-Pgemi.skipNative=true" "$env:GEMI_GRADLE_JDKS" :desktopApp:suggestRuntimeModules 2>&1 | ForEach-Object { "$_" })
+            $out
+            Assert-Exit 'Gradle suggestRuntimeModules'
+            $line = @($out | Where-Object { $_ -match '^\s*modules\(' }) | Select-Object -Last 1
+            if (-not $line) { throw "suggestRuntimeModules printed no modules(...) line" }
+            $suggested = @([regex]::Matches($line, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
+            $gradle = Get-Content -Raw desktopApp/build.gradle.kts
+            $m = [regex]::Match($gradle, '(?m)^\s*modules\(([^)]*)\)')
+            if (-not $m.Success) { throw "no modules(...) call found in desktopApp/build.gradle.kts" }
+            $configured = @([regex]::Matches($m.Groups[1].Value, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
+            $have = @('java.base', 'java.desktop', 'java.logging', 'jdk.crypto.ec') + $configured
+            $missing = @($suggested | Where-Object { $have -notcontains $_ })
+            if ($missing.Count -gt 0) { throw "modules(...) in desktopApp/build.gradle.kts lacks: $($missing -join ', ')" }
+          }
+
+      # MSI + EXE from the app image above (-x: never rebuild it here), then check-package.ps1: MSI properties,
+      # per-user install, the MSI installs the app image file for file, geminam.dll = the built one, no debug files.
+      - name: Installers (MSI + EXE) + installer checks (check-package.ps1)
+        if: inputs.mode != 'test'
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          $state = @{}
+          Invoke-Quiet -Name 'installers' -Script {
+            .\gradlew.bat --console=plain "-Pgemi.desktopOnly=true" "-Pgemi.nativePrebuilt=$env:GEMI_NATIVE_DIR" --stacktrace "$env:GEMI_GRADLE_JDKS" :desktopApp:packageMsi :desktopApp:packageExe -x :desktopApp:createDistributable
+            Assert-Exit 'Gradle packageMsi packageExe'
+            $msis = @(Get-ChildItem desktopApp/build/compose/binaries/main/msi/*.msi)
+            $exes = @(Get-ChildItem desktopApp/build/compose/binaries/main/exe/*.exe)
+            if ($msis.Count -ne 1 -or $exes.Count -ne 1) { throw "expected one MSI and one EXE, found $($msis.Count) / $($exes.Count)" }
+            $state.msi = $msis[0].FullName
+            $state.exe = $exes[0].FullName
+          }
+          "GEMI_MSI=$($state.msi)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "GEMI_SETUP_EXE=$($state.exe)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Invoke-Quiet -Name 'check-package' -Script {
+            ./desktopApp/packaging/windows/check-package.ps1 -Msi $state.msi -Exe $state.exe -AppImage $env:GEMI_APP_IMAGE `
+              -BuiltDll "$env:GEMI_NATIVE_DIR/geminam.dll" -ExpectVersion $env:GEMI_DESKTOP_VERSION -LogDir ci-out
+          }
+          if ((Get-Content (Join-Path (Get-LogDir) 'check-package.log') -Raw) -notmatch 'check-package: OK') { Write-Host "::error::check-package.ps1 did not report OK (see the encrypted logs)"; exit 1 }
+
+      # Every named UI state at 1440x900 and 1920x1080 in English and Korean (Gradle run), then a subset from the
+      # packaged AmpNest.exe. The PNGs go only into the encrypted log bundle.
+      - name: Snapshots (Gradle run + packaged AmpNest.exe)
+        if: inputs.mode != 'test'
+        timeout-minutes: 15
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          $state = @{}
+          Invoke-Quiet -Name 'snapshots-gradle' -Script {
+            $out = ("$env:GITHUB_WORKSPACE/src/ci-out/states") -replace '\\','/'
+            $lines = @(.\gradlew.bat --console=plain "-Pgemi.desktopOnly=true" "-Pgemi.nativePrebuilt=$env:GEMI_NATIVE_DIR" --stacktrace "$env:GEMI_GRADLE_JDKS" :desktopApp:run "--args=--snapshot $out" 2>&1 | ForEach-Object { "$_" })
+            $lines
+            Assert-Exit 'Gradle :desktopApp:run --snapshot'
+            $log = $lines -join "`n"
+            if ($log -notmatch '\[native\] loaded') { throw "geminam.dll was not loaded for the snapshots" }
+            $state.pngs = @(Get-ChildItem "$out/*.png").Count
+            if ($state.pngs -lt 104) { throw "Expected 104 state PNGs (26 states x 2 sizes x 2 languages), got $($state.pngs)" }
+            if (-not (Test-Path "$out/1440x900_en_20_hub_new_download.png")) { throw "the hub_new_download snapshot is missing" }
+            if ($log -notmatch "\[midi\] opened 'FS-1 Footswitch'") { throw "the MIDI devices snapshot did not open its fake port" }
+          }
+          Invoke-Quiet -Name 'snapshots-packaged' -Script {
+            $out = ("$env:GITHUB_WORKSPACE/src/ci-out/packaged") -replace '\\','/'
+            $p = Start-Process -FilePath $env:GEMI_EXE -ArgumentList "--snapshot `"$out`" --sizes 1440x900 --langs ko,en --states main_amp,settings,stage,pads,midi_devices,import_sheet,recording_menu,hub_new_download,legal_open_source" -PassThru -NoNewWindow -RedirectStandardOutput ci-out/packaged-snapshot.out.log -RedirectStandardError ci-out/packaged-snapshot.err.log
+            $null = $p.Handle
+            if (-not $p.WaitForExit(300000)) { taskkill /T /F /PID $p.Id; throw "AmpNest.exe --snapshot hung (> 300 s), killed" }
+            $p.WaitForExit()
+            if ($p.ExitCode -ne 0) { throw "AmpNest.exe --snapshot failed with exit code $($p.ExitCode)" }
+            $plog = (Get-Content ci-out/packaged-snapshot.out.log, ci-out/packaged-snapshot.err.log -Raw) -join "`n"
+            if ($plog -notmatch '\[native\] loaded') { throw "the packaged app did not load geminam.dll" }
+            if ($plog -notmatch "\[midi\] opened 'FS-1 Footswitch'" -or $plog -notmatch "\[midi\] 'Expression Pedal' is in use") { throw "the packaged app's MIDI devices snapshot did not run the MIDI transport" }
+            $n = @(Get-ChildItem "$out/*.png").Count
+            if ($n -lt 18) { throw "Expected 18 packaged PNGs, got $n" }
+          }
+          Write-Public "snapshots: $($state.pngs) PNGs (Gradle run) + packaged subset"
+
+      # --selftest: Hangul folder, NAM model + cab IR through native code, English FX catalog, decoder, capture import,
+      # preset zip round trip. check-selftest.ps1 checks selftest.json (also the version).
+      - name: Selftests (Gradle run + packaged AmpNest.exe)
+        if: inputs.mode != 'test'
+        timeout-minutes: 10
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          Invoke-Quiet -Name 'selftest-gradle' -Script {
+            $out = ("$env:GITHUB_WORKSPACE/src/ci-out/selftest-gradle") -replace '\\','/'
+            $fix = ("$env:GITHUB_WORKSPACE/src/desktopApp/native/tests/fixtures") -replace '\\','/'
+            $lines = @(.\gradlew.bat --console=plain "-Pgemi.desktopOnly=true" "-Pgemi.nativePrebuilt=$env:GEMI_NATIVE_DIR" --stacktrace "$env:GEMI_GRADLE_JDKS" :desktopApp:run "--args=--selftest $out --fixtures $fix" 2>&1 | ForEach-Object { "$_" })
+            $lines
+            Assert-Exit 'Gradle :desktopApp:run --selftest'
+            $log = $lines -join "`n"
+            if ($log -notmatch '\[native\] loaded') { throw "geminam.dll was not loaded" }
+            if ($log -notmatch 'SELFTEST OK') { throw "selftest did not report SELFTEST OK" }
+            ./desktopApp/native/ci/check-selftest.ps1 -Json "$out/selftest.json" -ExpectVersion $env:GEMI_DESKTOP_VERSION
+          }
+          Invoke-Quiet -Name 'selftest-packaged' -Script {
+            $out = ("$env:GITHUB_WORKSPACE/src/ci-out/selftest-packaged") -replace '\\','/'
+            $fix = ("$env:GITHUB_WORKSPACE/src/desktopApp/native/tests/fixtures") -replace '\\','/'
+            $p = Start-Process -FilePath $env:GEMI_EXE -ArgumentList "--selftest `"$out`" --fixtures `"$fix`"" -PassThru -NoNewWindow -RedirectStandardOutput ci-out/selftest-packaged.out.log -RedirectStandardError ci-out/selftest-packaged.err.log
+            $null = $p.Handle
+            if (-not $p.WaitForExit(180000)) { taskkill /T /F /PID $p.Id; throw "AmpNest.exe --selftest hung (> 180 s), killed" }
+            $p.WaitForExit()
+            if ($p.ExitCode -ne 0) { throw "AmpNest.exe --selftest failed with exit code $($p.ExitCode)" }
+            $log = (Get-Content ci-out/selftest-packaged.out.log, ci-out/selftest-packaged.err.log -Raw) -join "`n"
+            if ($log -notmatch '\[native\] loaded') { throw "the packaged app did not load geminam.dll" }
+            if ($log -notmatch 'SELFTEST OK') { throw "selftest did not report SELFTEST OK" }
+            ./desktopApp/native/ci/check-selftest.ps1 -Json "$out/selftest.json" -Packaged -ExpectVersion $env:GEMI_DESKTOP_VERSION
+          }
+
+      # Audio smoke: silent start/stop through the real app graph; the runner has no audio device, so exit 2 is the
+      # expected pass (0 = a device ran cleanly). GUI smoke: the real window for a few seconds (maximised and
+      # floating), log files written, no audio started.
+      - name: Audio smoke + GUI smoke (packaged AmpNest.exe)
+        if: inputs.mode != 'test'
+        timeout-minutes: 6
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          $state = @{}
+          Invoke-Quiet -Name 'audio-smoke' -Script {
+            $out = ("$env:GITHUB_WORKSPACE/src/ci-out/smoke") -replace '\\','/'
+            $p = Start-Process -FilePath $env:GEMI_EXE -ArgumentList "--audio-smoke `"$out`"" -PassThru -NoNewWindow -RedirectStandardOutput ci-out/audio-smoke.out.log -RedirectStandardError ci-out/audio-smoke.err.log
+            $null = $p.Handle
+            if (-not $p.WaitForExit(30000)) { taskkill /T /F /PID $p.Id; throw "AmpNest.exe --audio-smoke hung (> 30 s), killed" }
+            $p.WaitForExit()
+            $code = $p.ExitCode
+            if (((Get-Content ci-out/audio-smoke.out.log, ci-out/audio-smoke.err.log -Raw) -join "`n") -notmatch '\[native\] loaded') { throw "the packaged app did not load geminam.dll" }
+            if (-not (Test-Path "$out/audio_smoke.json")) { throw "no audio_smoke.json (crash?)" }
+            $j = Get-Content -Raw -Encoding utf8 "$out/audio_smoke.json" | ConvertFrom-Json
+            Write-Host "audio_smoke.json: exitCode $($j.exitCode), result '$($j.result)', api '$($j.api)', output devices $($j.outputDevices)"
+            if ($code -eq 0 -and $j.recording.status -ne "PASS") { throw "audio smoke ran but the master recording is '$($j.recording.status)'" }
+            if ([int]$j.exitCode -ne $code) { throw "process exit code $code != audio_smoke.json exitCode $($j.exitCode)" }
+            if ($code -ne 0 -and $code -ne 2) { throw "audio smoke failed (exit $code)" }
+            $state.audio = $code
+          }
+          Write-Public "audio smoke: exit $($state.audio) $(if ($state.audio -eq 2) { '(no audio device on the runner: expected)' } else { '(a device ran cleanly)' })"
+          Invoke-Quiet -Name 'gui-smoke' -Script {
+            $out = ("$env:GITHUB_WORKSPACE/src/ci-out/gui-smoke") -replace '\\','/'
+            $p = Start-Process -FilePath $env:GEMI_EXE -ArgumentList "--gui-smoke `"$out`"" -PassThru -NoNewWindow -RedirectStandardOutput ci-out/gui-smoke.out.log -RedirectStandardError ci-out/gui-smoke.err.log
+            $null = $p.Handle
+            if (-not $p.WaitForExit(90000)) { taskkill /T /F /PID $p.Id; throw "AmpNest.exe --gui-smoke hung (> 90 s), killed" }
+            $p.WaitForExit()
+            if (-not (Test-Path "$out/gui_smoke.json")) { throw "no gui_smoke.json (crash?)" }
+            Copy-Item "$out/gui_smoke.json" ci-out/gui_smoke.json
+            $log = (Get-Content ci-out/gui-smoke.out.log, ci-out/gui-smoke.err.log -Raw) -join "`n"
+            if ($log -notmatch 'dark title bar: true') { throw "the dark title bar was not applied" }
+            foreach ($n in @('app', 'native')) {
+              $f = "$out/data/logs/$n.log"
+              if (Test-Path $f) { Copy-Item $f "ci-out/gui-smoke-$n.log" }
+            }
+            if (-not (Test-Path "$out/data/logs/native.log") -or (Get-Content -Raw -Encoding utf8 "$out/data/logs/native.log") -notmatch 'native log started') {
+              throw "native.log was not written by geminam.dll"
+            }
+            if ($p.ExitCode -ne 0) { throw "GUI smoke failed (exit $($p.ExitCode)); see gui_smoke.json" }
+          }
+          Invoke-Quiet -Name 'gui-smoke-floating' -Script {
+            $out = ("$env:GITHUB_WORKSPACE/src/ci-out/gui-smoke-floating") -replace '\\','/'
+            $p = Start-Process -FilePath $env:GEMI_EXE -ArgumentList "--gui-smoke `"$out`" --floating" -PassThru -NoNewWindow -RedirectStandardOutput ci-out/gui-smoke-floating.out.log -RedirectStandardError ci-out/gui-smoke-floating.err.log
+            $null = $p.Handle
+            if (-not $p.WaitForExit(90000)) { taskkill /T /F /PID $p.Id; throw "AmpNest.exe --gui-smoke --floating hung (> 90 s), killed" }
+            $p.WaitForExit()
+            if (-not (Test-Path "$out/gui_smoke.json")) { throw "no gui_smoke.json (crash?)" }
+            Copy-Item "$out/gui_smoke.json" ci-out/gui_smoke_floating.json
+            if ($p.ExitCode -ne 0) { throw "GUI smoke (floating) failed (exit $($p.ExitCode))" }
+          }
+
+      # dist/ (outside ./src): exactly AmpNest-<v>.msi, AmpNest-<v>.exe and SHA256SUMS.txt (sha256sum format).
+      - name: dist/ + SHA256SUMS.txt
+        if: inputs.mode != 'test'
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          $v = $env:GEMI_DESKTOP_VERSION
+          $dist = Join-Path $env:GITHUB_WORKSPACE 'dist'
+          New-Item -ItemType Directory -Force $dist | Out-Null
+          $want = @("AmpNest-$v.msi", "AmpNest-$v.exe")
+          if ((Split-Path -Leaf $env:GEMI_MSI) -ne $want[0] -or (Split-Path -Leaf $env:GEMI_SETUP_EXE) -ne $want[1]) {
+            Write-Host "::error::installer file names do not match version $v"; exit 1
+          }
+          Copy-Item -LiteralPath $env:GEMI_MSI, $env:GEMI_SETUP_EXE -Destination $dist
+          $lines = foreach ($f in $want) { "$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $dist $f)).Hash.ToLowerInvariant())  $f" }
+          # LF line ends, no BOM: 'sha256sum -c SHA256SUMS.txt' works on Linux, macOS (shasum -a 256 -c) and Git Bash.
+          [IO.File]::WriteAllText((Join-Path $dist 'SHA256SUMS.txt'), (($lines -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
+          Add-PublicSummary "`n| File | Bytes | SHA-256 |`n|---|---:|---|"
+          foreach ($f in $want) {
+            $item = Get-Item -LiteralPath (Join-Path $dist $f)
+            $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $item.FullName).Hash.ToLowerInvariant()
+            Write-Public "$f  $($item.Length) bytes  sha256 $h"
+            Add-PublicSummary "| $f | $($item.Length) | ``$h`` |"
+          }
+
+      # Stop the Gradle (and Kotlin) daemons on this throwaway runner.
+      - name: Stop Gradle daemons
+        if: always()
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          if (Test-Path gradlew.bat) {
+            Invoke-Quiet -Name 'gradle-stop' -AllowFailure -Script {
+              .\gradlew.bat --stop
+              Get-Process java -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
+            }
+          }
+
+      # Installers only (no logs, no source, no build folders). Short retention: the release copy is what users get.
+      - name: Upload installers (MSI + EXE + SHA256SUMS.txt)
+        if: inputs.mode != 'test'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AmpNest-windows-installers
+          path: dist/
+          if-no-files-found: error
+          retention-days: 2
+
+      # Test only, for the install-test job's upgrade / downgrade cases; never a release file.
+      - name: Upload older test installer (upgrade-from, test only)
+        if: inputs.mode != 'test' && steps.older.outputs.old_version != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AmpNest-windows-upgrade-from-test-only
+          path: src/ci-out/upgrade-from/*.msi
+          if-no-files-found: error
+          retention-days: 1
+
+      # Full logs, ci-out (reports, JSON, renders, snapshots) and the Gradle test reports, ENCRYPTED for
+      # build/log-cert.pem. Runs also after a failure or cancel. Only the .p7m file is uploaded.
+      - name: Encrypt logs
+        if: always()
+        working-directory: .
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          $include = @('src/ci-out', 'src/shared/build/test-results', 'src/shared/build/reports/tests', 'src/desktopApp/build/test-results', 'src/desktopApp/build/reports/tests', 'src/build-native/Testing')
+          $p7m = Protect-Logs -Name "windows-build-logs-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT" -Cert $env:AMPNEST_LOG_CERT -OutDir (Join-Path $env:RUNNER_TEMP 'encrypted-logs') -Include $include
+          Write-Public "encrypted log bundle: $([math]::Round((Get-Item -LiteralPath $p7m).Length / 1MB, 1)) MB"
+
+      - name: Upload encrypted logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-build-logs-encrypted
+          path: ${{ runner.temp }}/encrypted-logs/*.p7m
+          if-no-files-found: warn
+          retention-days: 3
+
+  # Real per-user installs on a second, clean runner: older MSI -> this MSI (upgrade), same-version reinstalls,
+  # downgrade and back, uninstall keeping user data, the EXE's own install / uninstall (install-test.ps1).
+  install-test:
+    needs: windows
+    if: inputs.mode != 'test'
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: src
+    env:
+      GEMI_DESKTOP_VERSION: ${{ needs.windows.outputs.version }}
+      GEMI_OLD_VERSION: ${{ needs.windows.outputs.old_version }}
+    steps:
+      - name: Checkout (this public repo)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The exact commit the build job built (scripts + selftest fixtures only; nothing is built here).
+      - name: Checkout (private source, read-only deploy key)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: KWONTOBI/twoplusone-android
+          ref: ${{ needs.windows.outputs.source_sha }}
+          path: src
+          ssh-key: ${{ secrets.AMPNEST_SRC_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - name: Download installers (MSI + EXE)
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: AmpNest-windows-installers
+          path: src/ci-in/installers
+
+      - name: Download older test installer (upgrade-from)
+        if: env.GEMI_OLD_VERSION != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: AmpNest-windows-upgrade-from-test-only
+          path: src/ci-in/upgrade-from
+
+      - name: Install / upgrade / downgrade / uninstall test (MSI + EXE)
+        timeout-minutes: 35
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          if (-not $env:GEMI_DESKTOP_VERSION) { Write-Host "::error::the build job gave no version"; exit 1 }
+          New-Item -ItemType Directory -Force ci-out/install | Out-Null
+          Invoke-Quiet -Name 'install-test' -Script {
+            $v = $env:GEMI_DESKTOP_VERSION
+            $new = @(Get-ChildItem ci-in/installers -Recurse -File -Filter "AmpNest-$v.msi")
+            $exe = @(Get-ChildItem ci-in/installers -Recurse -File -Filter "AmpNest-$v.exe")
+            if ($new.Count -ne 1 -or $exe.Count -ne 1) { throw "expected AmpNest-$v.msi and .exe, found $($new.Count) / $($exe.Count)" }
+            $old = ''
+            if ($env:GEMI_OLD_VERSION) {
+              $o = @(Get-ChildItem ci-in/upgrade-from -Recurse -File -Filter "AmpNest-$env:GEMI_OLD_VERSION.msi")
+              if ($o.Count -ne 1) { throw "expected AmpNest-$env:GEMI_OLD_VERSION.msi in the upgrade-from artifact" }
+              $old = $o[0].FullName
+            }
+            ./desktopApp/packaging/windows/install-test.ps1 -Old $old -New $new[0].FullName -Exe $exe[0].FullName `
+              -ExpectVersion $v -OldVersion "$env:GEMI_OLD_VERSION" -Fixtures desktopApp/native/tests/fixtures `
+              -OutDir ci-out/install
+          }
+          if ((Get-Content (Join-Path (Get-LogDir) 'install-test.log') -Raw) -notmatch 'install-test: OK') { Write-Host "::error::install-test.ps1 did not report OK (see the encrypted logs)"; exit 1 }
+          $r = Join-Path $PWD 'ci-out/install/results.json'
+          if (Test-Path $r) {
+            $res = Get-Content -Raw -Encoding utf8 $r | ConvertFrom-Json
+            $all = @($res.cases)
+            if ($all.Count -gt 0) {
+              $by = $all | Group-Object Result | ForEach-Object { "$($_.Count) $($_.Name)" }
+              Write-Public "install test cases: $($by -join ', ')"
+              Add-PublicSummary "- Install test: $($by -join ', ')"
+            }
+          }
+
+      - name: Encrypt logs
+        if: always()
+        working-directory: .
+        run: |
+          Import-Module $env:AMPNEST_CI -Force
+          $p7m = Protect-Logs -Name "windows-install-test-logs-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT" -Cert $env:AMPNEST_LOG_CERT -OutDir (Join-Path $env:RUNNER_TEMP 'encrypted-logs') -Include @('src/ci-out')
+          Write-Public "encrypted log bundle: $([math]::Round((Get-Item -LiteralPath $p7m).Length / 1MB, 1)) MB"
+
+      - name: Upload encrypted logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-install-test-logs-encrypted
+          path: ${{ runner.temp }}/encrypted-logs/*.p7m
+          if-no-files-found: warn
+          retention-days: 3
+
+  # Only for mode = draft-release, after the build AND the install test passed. contents: write only here, on a
+  # job that runs no private code. Never publishes, never overwrites an existing release.
+  draft-release:
+    needs: [windows, install-test]
+    if: inputs.mode == 'draft-release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.windows.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Download installers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: AmpNest-windows-installers
+          path: dist
+
+      - name: Create the DRAFT release (never published here)
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::bad version '$VERSION'"; exit 1; }
+          tag="v$VERSION"
+          cd dist
+          ls -l
+          [ "$(find . -type f | wc -l)" -eq 3 ] || { echo "::error::expected exactly 3 files in dist/"; exit 1; }
+          sha256sum -c SHA256SUMS.txt
+          existing=$(gh release list --limit 1000 --json tagName --jq ".[] | select(.tagName == \"$tag\") | .tagName")
+          if [ -n "$existing" ]; then
+            echo "::error::A release for $tag already exists (maybe a draft). Delete it on GitHub first if it should be rebuilt."
+            exit 1
+          fi
+          cat > ../release-notes.md <<EOF
+          AmpNest $VERSION for Windows 10 / 11 (64-bit).
+
+          Files
+          - AmpNest-$VERSION.msi: installer (recommended)
+          - AmpNest-$VERSION.exe: the same app as a setup program
+          - SHA256SUMS.txt: checksums to confirm the download is complete
+
+          The installers are not code-signed yet. Windows SmartScreen may show "Windows protected your PC";
+          choose "More info", then "Run anyway", only for files downloaded from this page.
+
+          Questions and problem reports: https://github.com/KWONTOBI/AmpNest/issues
+
+          ---
+          AmpNest $VERSION Windows 10 / 11 (64비트)용입니다. 설치 파일(.msi 권장 또는 .exe)을 받아 실행하세요.
+          아직 코드 서명이 없어서 Windows가 경고를 보일 수 있습니다. 이 페이지에서 받은 파일만 [추가 정보] > [실행]을 누르세요.
+
+          Build: $RUN_URL
+          EOF
+          gh release create "$tag" --draft --target "$GITHUB_SHA" \
+            --title "AmpNest $VERSION" \
+            --notes-file ../release-notes.md \
+            "AmpNest-$VERSION.msi" "AmpNest-$VERSION.exe" SHA256SUMS.txt
+          echo "Draft release $tag created (not published). The owner checks it and presses Publish." | tee -a "$GITHUB_STEP_SUMMARY"
