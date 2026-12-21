@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>AmpNest – Support</title>
+<meta name="description" content="AmpNest support: installing on Android and Windows, checking SHA-256, updating, latency tips and reporting bugs.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site" id="top">
+  <a class="brand" href="index.html">AmpNest</a>
+  <nav aria-label="Site">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="terms.html">Terms</a></li>
+      <li><a href="support.html" aria-current="page">Support</a></li>
+    </ul>
+  </nav>
+  <nav class="langs" aria-label="Language">
+    <ul>
+      <li><a href="#en" hreflang="en" lang="en">English</a></li>
+      <li><a href="#ko" hreflang="ko" lang="ko">한국어</a></li>
+      <li><a href="#ja" hreflang="ja" lang="ja">日本語</a></li>
+      <li><a href="#zh-Hans" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li>
+      <li><a href="#es" hreflang="es" lang="es">Español</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============================== English ============================== -->
+<section class="lang" id="en" lang="en">
+<h1>AmpNest Support</h1>
+<p>Downloads: <a href="https://github.com/KWONTOBI/AmpNest/releases">GitHub Releases</a> (Android and Windows). iPhone, iPad and Mac: App Store – coming soon.</p>
+<p>How-to videos: coming soon.</p>
+
+<h2>Frequently asked questions</h2>
+
+<details>
+<summary>How do I install the Android app?</summary>
+<ol>
+  <li>On your phone or tablet, open the <a href="https://github.com/KWONTOBI/AmpNest/releases">Releases page</a> and download the file ending in <code>.apk</code> from the newest release.</li>
+  <li>Open the downloaded file.</li>
+  <li>If Android says that your browser or Files app is not allowed to install unknown apps, tap <strong>Settings</strong>, turn on <strong>Allow from this source</strong>, then go back.</li>
+  <li>Tap <strong>Install</strong>. If Google Play Protect shows a warning, install only if you downloaded the file from the official Releases page.</li>
+  <li>You can turn <strong>Allow from this source</strong> off again afterwards.</li>
+</ol>
+<p>Android 8.0 or later is required.</p>
+</details>
+
+<details>
+<summary>How do I install the Windows app? ("Windows protected your PC")</summary>
+<ol>
+  <li>From the <a href="https://github.com/KWONTOBI/AmpNest/releases">Releases page</a>, download <code>AmpNest-&lt;version&gt;.msi</code> (recommended; the <code>.exe</code> works the same way).</li>
+  <li>Double-click the file.</li>
+  <li>The installer is not code-signed yet, so Windows SmartScreen may show a blue "Windows protected your PC" window. Click <strong>More info</strong>, then <strong>Run anyway</strong>. Do this only for a file from the official Releases page.</li>
+  <li>A small window shows a progress bar and closes by itself. AmpNest is then in the Start menu and on the desktop. No administrator rights are needed.</li>
+</ol>
+<p>If Windows says "This app has been blocked" and there is no Run button, Smart App Control is on. It blocks all unsigned apps. We do not recommend turning it off; a signed version is planned.</p>
+<p>No guitar sound? In Windows 11 open Settings &gt; Privacy &amp; security &gt; Microphone (Windows 10: Settings &gt; Privacy &gt; Microphone) and turn on <strong>Let desktop apps access your microphone</strong>. Then restart AmpNest.</p>
+</details>
+
+<details>
+<summary>How do I check that a downloaded file is genuine (SHA-256)?</summary>
+<p>Each release lists the SHA-256 value of every file. Calculate the value of your file and compare it. They must match exactly.</p>
+<p>Windows (PowerShell, in the folder with the file):</p>
+<pre><code>Get-FileHash .\AmpNest-&lt;version&gt;.msi -Algorithm SHA256</code></pre>
+<p>macOS (Terminal):</p>
+<pre><code>shasum -a 256 ~/Downloads/AmpNest-&lt;version&gt;.apk</code></pre>
+<p>Replace the file name with the name of your file. Upper or lower case letters in the result do not matter. If the values are different, do not install the file; download it again from the Releases page.</p>
+</details>
+
+<details>
+<summary>How do I update?</summary>
+<p>Download the newer file and install it over the old one, the same way as the first install. You do not need to uninstall first. Your presets and settings are kept. The App Store version updates through the App Store.</p>
+</details>
+
+<details>
+<summary>The sound is late (latency). What can I do?</summary>
+<ul>
+  <li>Use an audio interface and wired headphones or speakers. Bluetooth headphones add too much delay for playing.</li>
+  <li>Choose a smaller buffer size in the app's audio settings. Use the smallest size that plays without crackles.</li>
+  <li>On Windows, select your interface as both input and output device in the app's settings, and close other programs that use audio.</li>
+  <li>Use fewer heavy blocks (many NAM models or plug-ins at once) if the CPU meter is high.</li>
+</ul>
+</details>
+
+<details>
+<summary>Where is my data stored?</summary>
+<p>On your device. On Windows the folder is <code>%LOCALAPPDATA%\AmpNest Data</code> (presets, settings, models, IRs, recordings and log files). Uninstalling on Windows keeps this folder. Google Drive backup is optional and goes only to a hidden app folder in your own Drive. See the <a href="privacy.html#en">Privacy Policy</a>.</p>
+</details>
+
+<details>
+<summary>How do I report a bug or ask a question?</summary>
+<p>Open a new issue at <a href="https://github.com/KWONTOBI/AmpNest/issues">GitHub Issues</a> (a free GitHub account is needed). Please include:</p>
+<!-- CONTACT_EMAIL: owner to decide -->
+<ul>
+  <li>the AmpNest version and platform (iPhone, iPad, Mac, Android or Windows);</li>
+  <li>your device model and operating system version;</li>
+  <li>your audio interface, if you use one;</li>
+  <li>the steps to make the problem happen, what you expected and what happened;</li>
+  <li>a screenshot, if it helps.</li>
+</ul>
+<p class="note">Issues are public. Never include passwords, sign-in codes, tokens, email addresses or other personal information. If you attach a log file from the Windows <code>logs</code> folder, look through it first.</p>
+</details>
+
+<p class="top"><a href="#top">↑ Back to top</a></p>
+</section>
+
+<!-- ============================== 한국어 ============================== -->
+<section class="lang" id="ko" lang="ko">
+<h1>AmpNest 지원</h1>
+<p>내려받기: <a href="https://github.com/KWONTOBI/AmpNest/releases">GitHub Releases</a> (Android, Windows). iPhone, iPad, Mac: App Store – 곧 나옵니다.</p>
+<p>사용법 영상: 곧 올라옵니다.</p>
+
+<h2>자주 묻는 질문</h2>
+
+<details>
+<summary>Android 앱은 어떻게 설치하나요?</summary>
+<ol>
+  <li>휴대폰이나 태블릿에서 <a href="https://github.com/KWONTOBI/AmpNest/releases">Releases 페이지</a>를 열고, 가장 새 버전에서 이름이 <code>.apk</code>로 끝나는 파일을 받습니다.</li>
+  <li>받은 파일을 엽니다.</li>
+  <li>브라우저나 파일 앱이 '출처를 알 수 없는 앱'을 설치할 수 없다고 나오면 <strong>설정</strong>을 누르고 <strong>이 출처 허용</strong>을 켠 뒤 뒤로 돌아갑니다.</li>
+  <li><strong>설치</strong>를 누릅니다. Google Play 프로텍트 경고가 나오면, 공식 Releases 페이지에서 받은 파일일 때만 설치하세요.</li>
+  <li>설치가 끝나면 <strong>이 출처 허용</strong>을 다시 꺼도 됩니다.</li>
+</ol>
+<p>Android 8.0 이상이 필요합니다.</p>
+</details>
+
+<details>
+<summary>Windows 앱은 어떻게 설치하나요? ("Windows의 PC 보호")</summary>
+<ol>
+  <li><a href="https://github.com/KWONTOBI/AmpNest/releases">Releases 페이지</a>에서 <code>AmpNest-&lt;버전&gt;.msi</code>를 받습니다(권장. <code>.exe</code>도 같은 방식으로 동작합니다).</li>
+  <li>파일을 두 번 누릅니다.</li>
+  <li>설치 파일에 아직 코드 서명이 없어서, Windows SmartScreen이 파란색 "Windows의 PC 보호" 창을 띄울 수 있습니다. <strong>추가 정보</strong>를 누른 뒤 <strong>실행</strong>을 누르세요. 공식 Releases 페이지에서 받은 파일일 때만 이렇게 하세요.</li>
+  <li>작은 창에 진행 막대가 나왔다가 저절로 닫힙니다. 그러면 시작 메뉴와 바탕화면에 AmpNest가 생깁니다. 관리자 권한은 필요 없습니다.</li>
+</ol>
+<p>"이 앱이 차단되었습니다"가 나오고 [실행] 버튼이 없다면 '스마트 앱 컨트롤'이 켜져 있는 것입니다. 이 기능은 서명이 없는 앱을 모두 막습니다. 끄는 것은 권하지 않으며, 서명된 버전을 준비하고 있습니다.</p>
+<p>기타 소리가 안 들어오나요? Windows 11은 설정 &gt; 개인 정보 및 보안 &gt; 마이크(Windows 10은 설정 &gt; 개인 정보 &gt; 마이크)에서 <strong>데스크톱 앱이 마이크에 액세스하도록 허용</strong>을 켜고 AmpNest를 다시 켜세요.</p>
+</details>
+
+<details>
+<summary>받은 파일이 진짜인지 어떻게 확인하나요? (SHA-256)</summary>
+<p>각 릴리스에는 모든 파일의 SHA-256 값이 적혀 있습니다. 내 파일의 값을 계산해서 비교하세요. 완전히 같아야 합니다.</p>
+<p>Windows (파일이 있는 폴더에서 PowerShell):</p>
+<pre><code>Get-FileHash .\AmpNest-&lt;version&gt;.msi -Algorithm SHA256</code></pre>
+<p>macOS (터미널):</p>
+<pre><code>shasum -a 256 ~/Downloads/AmpNest-&lt;version&gt;.apk</code></pre>
+<p>파일 이름은 내가 받은 파일 이름으로 바꾸세요. 결과의 대문자·소문자 차이는 상관없습니다. 값이 다르면 설치하지 말고 Releases 페이지에서 다시 받으세요.</p>
+</details>
+
+<details>
+<summary>업데이트는 어떻게 하나요?</summary>
+<p>새 파일을 받아 처음 설치할 때와 같은 방법으로 기존 앱 위에 설치하면 됩니다. 먼저 지울 필요가 없습니다. 프리셋과 설정은 그대로 남습니다. App Store 버전은 App Store에서 업데이트됩니다.</p>
+</details>
+
+<details>
+<summary>소리가 늦게 나와요(지연). 어떻게 하나요?</summary>
+<ul>
+  <li>오디오 인터페이스와 유선 헤드폰이나 스피커를 쓰세요. 블루투스 헤드폰은 연주하기에는 지연이 너무 큽니다.</li>
+  <li>앱의 오디오 설정에서 버퍼 크기를 더 작게 고르세요. 지직거리는 소리가 나지 않는 가장 작은 값을 쓰면 됩니다.</li>
+  <li>Windows에서는 앱 설정에서 인터페이스를 입력과 출력 장치로 모두 고르고, 소리를 쓰는 다른 프로그램을 닫으세요.</li>
+  <li>CPU 표시가 높으면 무거운 블록(여러 NAM 모델이나 플러그인)을 줄이세요.</li>
+</ul>
+</details>
+
+<details>
+<summary>내 데이터는 어디에 저장되나요?</summary>
+<p>사용자의 기기 안에 저장됩니다. Windows에서는 <code>%LOCALAPPDATA%\AmpNest Data</code> 폴더(프리셋, 설정, 모델, IR, 녹음, 기록 파일)입니다. Windows에서 앱을 제거해도 이 폴더는 남습니다. Google Drive 백업은 선택 기능이며, 사용자 본인 Drive의 앱 전용 숨김 폴더에만 저장됩니다. <a href="privacy.html#ko">개인정보 처리방침</a>을 참고하세요.</p>
+</details>
+
+<details>
+<summary>버그 신고나 문의는 어떻게 하나요?</summary>
+<p><a href="https://github.com/KWONTOBI/AmpNest/issues">GitHub Issues</a>에서 새 이슈를 만드세요(무료 GitHub 계정이 필요합니다). 다음 내용을 적어 주세요.</p>
+<ul>
+  <li>AmpNest 버전과 플랫폼(iPhone, iPad, Mac, Android, Windows)</li>
+  <li>기기 모델과 운영체제 버전</li>
+  <li>오디오 인터페이스를 쓴다면 그 제품</li>
+  <li>문제가 생기는 순서, 기대한 결과, 실제로 일어난 일</li>
+  <li>도움이 된다면 화면 사진</li>
+</ul>
+<p class="note">Issues는 공개됩니다. 비밀번호, 로그인 코드, 토큰, 이메일 주소 같은 개인정보는 절대 적지 마세요. Windows의 <code>logs</code> 폴더에 있는 기록 파일을 첨부한다면 먼저 내용을 살펴보세요.</p>
+</details>
+
+<p class="top"><a href="#top">↑ 맨 위로</a></p>
+</section>
+
+<!-- ============================== 日本語 ============================== -->
+<section class="lang" id="ja" lang="ja">
+<h1>AmpNest サポート</h1>
+<p>ダウンロード：<a href="https://github.com/KWONTOBI/AmpNest/releases">GitHub Releases</a>（Android、Windows）。iPhone、iPad、Mac：App Store – 近日公開。</p>
+<p>使い方動画：近日公開。</p>
+
+<h2>よくある質問</h2>
+
+<details>
+<summary>Android アプリのインストール方法は？</summary>
+<ol>
+  <li>スマートフォンまたはタブレットで <a href="https://github.com/KWONTOBI/AmpNest/releases">Releases ページ</a>を開き、最新リリースから名前が <code>.apk</code> で終わるファイルをダウンロードします。</li>
+  <li>ダウンロードしたファイルを開きます。</li>
+  <li>ブラウザやファイルアプリに「不明なアプリ」をインストールする権限がないと表示されたら、<strong>設定</strong>をタップして<strong>この提供元のアプリを許可</strong>をオンにし、戻ります。</li>
+  <li><strong>インストール</strong>をタップします。Google Play プロテクトの警告が出た場合は、公式 Releases ページから入手したファイルのときだけインストールしてください。</li>
+  <li>インストール後は<strong>この提供元のアプリを許可</strong>をオフに戻してもかまいません。</li>
+</ol>
+<p>Android 8.0 以降が必要です。</p>
+</details>
+
+<details>
+<summary>Windows アプリのインストール方法は？（「Windows によって PC が保護されました」）</summary>
+<ol>
+  <li><a href="https://github.com/KWONTOBI/AmpNest/releases">Releases ページ</a>から <code>AmpNest-&lt;バージョン&gt;.msi</code> をダウンロードします（推奨。<code>.exe</code> も同じように使えます）。</li>
+  <li>ファイルをダブルクリックします。</li>
+  <li>インストーラーにはまだコード署名がないため、Windows SmartScreen が青い「Windows によって PC が保護されました」画面を表示することがあります。<strong>詳細情報</strong>をクリックし、<strong>実行</strong>をクリックしてください。公式 Releases ページから入手したファイルのときだけ行ってください。</li>
+  <li>小さなウィンドウに進行状況バーが表示され、自動で閉じます。これでスタートメニューとデスクトップに AmpNest が追加されます。管理者権限は不要です。</li>
+</ol>
+<p>「このアプリはブロックされました」と表示され［実行］ボタンがない場合は、スマート アプリ コントロールがオンになっています。署名のないアプリはすべてブロックされます。オフにすることはおすすめしません。署名付きバージョンを準備中です。</p>
+<p>ギターの音が入らない場合は、Windows 11 なら 設定 &gt; プライバシーとセキュリティ &gt; マイク（Windows 10 は 設定 &gt; プライバシー &gt; マイク）で<strong>デスクトップ アプリがマイクにアクセスできるようにする</strong>をオンにして、AmpNest を再起動してください。</p>
+</details>
+
+<details>
+<summary>ダウンロードしたファイルが本物か確認するには？（SHA-256）</summary>
+<p>各リリースには、すべてのファイルの SHA-256 値が記載されています。お手元のファイルの値を計算して比べてください。完全に一致する必要があります。</p>
+<p>Windows（ファイルがあるフォルダで PowerShell）：</p>
+<pre><code>Get-FileHash .\AmpNest-&lt;version&gt;.msi -Algorithm SHA256</code></pre>
+<p>macOS（ターミナル）：</p>
+<pre><code>shasum -a 256 ~/Downloads/AmpNest-&lt;version&gt;.apk</code></pre>
+<p>ファイル名はお手元のファイル名に置き換えてください。結果の大文字・小文字の違いは関係ありません。値が違う場合はインストールせず、Releases ページからもう一度ダウンロードしてください。</p>
+</details>
+
+<details>
+<summary>アップデートの方法は？</summary>
+<p>新しいファイルをダウンロードし、最初と同じ方法で今のアプリの上からインストールします。先にアンインストールする必要はありません。プリセットと設定はそのまま残ります。App Store 版は App Store からアップデートされます。</p>
+</details>
+
+<details>
+<summary>音が遅れて聞こえます（レイテンシー）。どうすればいいですか？</summary>
+<ul>
+  <li>オーディオインターフェースと、有線のヘッドホンまたはスピーカーを使ってください。Bluetooth ヘッドホンは演奏には遅延が大きすぎます。</li>
+  <li>アプリのオーディオ設定でバッファサイズを小さくしてください。ノイズが出ない範囲で最も小さい値を使います。</li>
+  <li>Windows では、アプリの設定でインターフェースを入力と出力の両方に選び、音を使う他のプログラムを閉じてください。</li>
+  <li>CPU メーターが高いときは、重いブロック（多数の NAM モデルやプラグイン）を減らしてください。</li>
+</ul>
+</details>
+
+<details>
+<summary>データはどこに保存されますか？</summary>
+<p>お使いの端末に保存されます。Windows では <code>%LOCALAPPDATA%\AmpNest Data</code> フォルダ（プリセット、設定、モデル、IR、録音、ログファイル）です。Windows ではアンインストールしてもこのフォルダは残ります。Google ドライブのバックアップは任意で、ご自身のドライブ内のアプリ専用の非表示フォルダにだけ保存されます。<a href="privacy.html#ja">プライバシーポリシー</a>をご覧ください。</p>
+</details>
+
+<details>
+<summary>不具合の報告や質問はどうすればいいですか？</summary>
+<p><a href="https://github.com/KWONTOBI/AmpNest/issues">GitHub Issues</a> で新しい Issue を作成してください（無料の GitHub アカウントが必要です）。次の内容を書いてください。</p>
+<ul>
+  <li>AmpNest のバージョンとプラットフォーム（iPhone、iPad、Mac、Android、Windows）</li>
+  <li>端末の機種と OS のバージョン</li>
+  <li>使っている場合はオーディオインターフェース</li>
+  <li>問題が起きる手順、期待した結果、実際に起きたこと</li>
+  <li>役に立つ場合はスクリーンショット</li>
+</ul>
+<p class="note">Issues は公開されます。パスワード、ログインコード、トークン、メールアドレスなどの個人情報は絶対に書かないでください。Windows の <code>logs</code> フォルダのログファイルを添付する場合は、先に中身を確認してください。</p>
+</details>
+
+<p class="top"><a href="#top">↑ ページの先頭へ</a></p>
+</section>
+
+<!-- ============================== 简体中文 ============================== -->
+<section class="lang" id="zh-Hans" lang="zh-Hans">
+<h1>AmpNest 支持</h1>
+<p>下载：<a href="https://github.com/KWONTOBI/AmpNest/releases">GitHub Releases</a>（Android、Windows）。iPhone、iPad 和 Mac：App Store – 即将推出。</p>
+<p>使用教程视频：即将推出。</p>
+
+<h2>常见问题</h2>
+
+<details>
+<summary>如何安装 Android 应用？</summary>
+<ol>
+  <li>在手机或平板上打开 <a href="https://github.com/KWONTOBI/AmpNest/releases">Releases 页面</a>，从最新版本中下载以 <code>.apk</code> 结尾的文件。</li>
+  <li>打开下载的文件。</li>
+  <li>如果 Android 提示浏览器或文件应用不允许安装未知应用，请点按<strong>设置</strong>，开启<strong>允许来自此来源的应用</strong>，然后返回。</li>
+  <li>点按<strong>安装</strong>。如果 Google Play 保护机制显示警告，只有在文件来自官方 Releases 页面时才安装。</li>
+  <li>安装完成后，可以再次关闭<strong>允许来自此来源的应用</strong>。</li>
+</ol>
+<p>需要 Android 8.0 或更高版本。</p>
+</details>
+
+<details>
+<summary>如何安装 Windows 应用？（“Windows 已保护你的电脑”）</summary>
+<ol>
+  <li>从 <a href="https://github.com/KWONTOBI/AmpNest/releases">Releases 页面</a>下载 <code>AmpNest-&lt;版本&gt;.msi</code>（推荐；<code>.exe</code> 的用法相同）。</li>
+  <li>双击该文件。</li>
+  <li>安装程序目前还没有代码签名，因此 Windows SmartScreen 可能会显示蓝色的“Windows 已保护你的电脑”窗口。请点击<strong>更多信息</strong>，再点击<strong>仍要运行</strong>。仅对来自官方 Releases 页面的文件这样做。</li>
+  <li>一个小窗口会显示进度条并自动关闭。之后“开始”菜单和桌面上就会出现 AmpNest。不需要管理员权限。</li>
+</ol>
+<p>如果 Windows 提示“此应用已被阻止”且没有“运行”按钮，说明“智能应用控制”已开启。它会阻止所有未签名的应用。我们不建议关闭它；签名版本正在准备中。</p>
+<p>没有吉他声音？在 Windows 11 中打开 设置 &gt; 隐私和安全性 &gt; 麦克风（Windows 10：设置 &gt; 隐私 &gt; 麦克风），开启<strong>允许桌面应用访问你的麦克风</strong>，然后重新启动 AmpNest。</p>
+</details>
+
+<details>
+<summary>如何确认下载的文件是真的？（SHA-256）</summary>
+<p>每个发布版本都列出了所有文件的 SHA-256 值。请计算你手中文件的值并进行比较，两者必须完全一致。</p>
+<p>Windows（在文件所在的文件夹中打开 PowerShell）：</p>
+<pre><code>Get-FileHash .\AmpNest-&lt;version&gt;.msi -Algorithm SHA256</code></pre>
+<p>macOS（终端）：</p>
+<pre><code>shasum -a 256 ~/Downloads/AmpNest-&lt;version&gt;.apk</code></pre>
+<p>请把文件名换成你的文件名。结果中字母的大小写不影响比较。如果数值不同，请不要安装，并从 Releases 页面重新下载。</p>
+</details>
+
+<details>
+<summary>如何更新？</summary>
+<p>下载较新的文件，用与首次安装相同的方法直接覆盖安装即可，无需先卸载。你的预设和设置会保留。App Store 版本通过 App Store 更新。</p>
+</details>
+
+<details>
+<summary>声音有延迟，怎么办？</summary>
+<ul>
+  <li>使用音频接口，以及有线耳机或音箱。蓝牙耳机的延迟太大，不适合演奏。</li>
+  <li>在应用的音频设置中选择更小的缓冲区大小。使用不出现爆音的最小值。</li>
+  <li>在 Windows 上，请在应用设置中把音频接口同时选为输入和输出设备，并关闭其他使用音频的程序。</li>
+  <li>如果 CPU 占用很高，请减少较重的模块（同时使用的多个 NAM 模型或插件）。</li>
+</ul>
+</details>
+
+<details>
+<summary>我的数据保存在哪里？</summary>
+<p>保存在你的设备上。在 Windows 上是 <code>%LOCALAPPDATA%\AmpNest Data</code> 文件夹（预设、设置、模型、IR、录音和日志文件）。在 Windows 上卸载后该文件夹仍会保留。Google 云端硬盘备份是可选的，只保存到你自己云端硬盘中本应用专用的隐藏文件夹。请参阅<a href="privacy.html#zh-Hans">隐私政策</a>。</p>
+</details>
+
+<details>
+<summary>如何报告错误或提问？</summary>
+<p>请在 <a href="https://github.com/KWONTOBI/AmpNest/issues">GitHub Issues</a> 新建一个 Issue（需要免费的 GitHub 账号）。请写明：</p>
+<ul>
+  <li>AmpNest 版本和平台（iPhone、iPad、Mac、Android 或 Windows）；</li>
+  <li>设备型号和操作系统版本；</li>
+  <li>如果使用音频接口，请写明型号；</li>
+  <li>重现问题的步骤、你期望的结果以及实际发生的情况；</li>
+  <li>如有帮助，可附上截图。</li>
+</ul>
+<p class="note">Issues 是公开的。切勿填写密码、登录验证码、令牌、电子邮件地址或其他个人信息。如果附上 Windows <code>logs</code> 文件夹中的日志文件，请先检查其内容。</p>
+</details>
+
+<p class="top"><a href="#top">↑ 返回顶部</a></p>
+</section>
+
+<!-- ============================== Español ============================== -->
+<section class="lang" id="es" lang="es">
+<h1>Soporte de AmpNest</h1>
+<p>Descargas: <a href="https://github.com/KWONTOBI/AmpNest/releases">GitHub Releases</a> (Android y Windows). iPhone, iPad y Mac: App Store – próximamente.</p>
+<p>Videos tutoriales: próximamente.</p>
+
+<h2>Preguntas frecuentes</h2>
+
+<details>
+<summary>¿Cómo instalo la app de Android?</summary>
+<ol>
+  <li>En tu teléfono o tableta, abre la <a href="https://github.com/KWONTOBI/AmpNest/releases">página de Releases</a> y descarga de la versión más reciente el archivo que termina en <code>.apk</code>.</li>
+  <li>Abre el archivo descargado.</li>
+  <li>Si Android indica que tu navegador o la app Archivos no puede instalar apps desconocidas, toca <strong>Ajustes</strong>, activa <strong>Permitir de esta fuente</strong> y vuelve atrás.</li>
+  <li>Toca <strong>Instalar</strong>. Si Google Play Protect muestra un aviso, instala solo si descargaste el archivo de la página oficial de Releases.</li>
+  <li>Después puedes volver a desactivar <strong>Permitir de esta fuente</strong>.</li>
+</ol>
+<p>Se necesita Android 8.0 o posterior.</p>
+</details>
+
+<details>
+<summary>¿Cómo instalo la app de Windows? («Windows protegió su PC»)</summary>
+<ol>
+  <li>En la <a href="https://github.com/KWONTOBI/AmpNest/releases">página de Releases</a>, descarga <code>AmpNest-&lt;versión&gt;.msi</code> (recomendado; el <code>.exe</code> funciona igual).</li>
+  <li>Haz doble clic en el archivo.</li>
+  <li>El instalador aún no tiene firma de código, así que Windows SmartScreen puede mostrar una ventana azul «Windows protegió su PC». Haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todas formas</strong>. Hazlo solo con un archivo de la página oficial de Releases.</li>
+  <li>Una pequeña ventana muestra una barra de progreso y se cierra sola. AmpNest aparece entonces en el menú Inicio y en el escritorio. No se necesitan permisos de administrador.</li>
+</ol>
+<p>Si Windows dice «Esta aplicación se ha bloqueado» y no hay botón Ejecutar, está activado el Control inteligente de aplicaciones, que bloquea todas las apps sin firma. No recomendamos desactivarlo; está prevista una versión firmada.</p>
+<p>¿No suena la guitarra? En Windows 11 abre Configuración &gt; Privacidad y seguridad &gt; Micrófono (Windows 10: Configuración &gt; Privacidad &gt; Micrófono) y activa <strong>Permitir que las aplicaciones de escritorio accedan al micrófono</strong>. Después reinicia AmpNest.</p>
+</details>
+
+<details>
+<summary>¿Cómo compruebo que un archivo descargado es auténtico (SHA-256)?</summary>
+<p>Cada versión publicada indica el valor SHA-256 de cada archivo. Calcula el valor de tu archivo y compáralo. Deben coincidir exactamente.</p>
+<p>Windows (PowerShell, en la carpeta del archivo):</p>
+<pre><code>Get-FileHash .\AmpNest-&lt;version&gt;.msi -Algorithm SHA256</code></pre>
+<p>macOS (Terminal):</p>
+<pre><code>shasum -a 256 ~/Downloads/AmpNest-&lt;version&gt;.apk</code></pre>
+<p>Cambia el nombre del archivo por el de tu archivo. Las mayúsculas o minúsculas del resultado no importan. Si los valores no coinciden, no instales el archivo; descárgalo de nuevo desde la página de Releases.</p>
+</details>
+
+<details>
+<summary>¿Cómo actualizo?</summary>
+<p>Descarga el archivo más reciente e instálalo encima del anterior, igual que la primera vez. No hace falta desinstalar antes. Tus presets y ajustes se conservan. La versión de App Store se actualiza desde App Store.</p>
+</details>
+
+<details>
+<summary>El sonido llega con retraso (latencia). ¿Qué puedo hacer?</summary>
+<ul>
+  <li>Usa una interfaz de audio y auriculares o altavoces con cable. Los auriculares Bluetooth añaden demasiado retraso para tocar.</li>
+  <li>Elige un tamaño de búfer más pequeño en los ajustes de audio de la app. Usa el más pequeño que suene sin chasquidos.</li>
+  <li>En Windows, selecciona tu interfaz como dispositivo de entrada y de salida en los ajustes de la app, y cierra otros programas que usen audio.</li>
+  <li>Si el indicador de CPU está alto, usa menos bloques pesados (muchos modelos NAM o plugins a la vez).</li>
+</ul>
+</details>
+
+<details>
+<summary>¿Dónde se guardan mis datos?</summary>
+<p>En tu dispositivo. En Windows, la carpeta es <code>%LOCALAPPDATA%\AmpNest Data</code> (presets, ajustes, modelos, IR, grabaciones y archivos de registro). Al desinstalar en Windows esta carpeta se conserva. La copia de seguridad en Google Drive es opcional y va solo a una carpeta oculta de la app en tu propio Drive. Consulta la <a href="privacy.html#es">Política de privacidad</a>.</p>
+</details>
+
+<details>
+<summary>¿Cómo informo de un error o hago una pregunta?</summary>
+<p>Abre un nuevo issue en <a href="https://github.com/KWONTOBI/AmpNest/issues">GitHub Issues</a> (se necesita una cuenta gratuita de GitHub). Incluye:</p>
+<ul>
+  <li>la versión de AmpNest y la plataforma (iPhone, iPad, Mac, Android o Windows);</li>
+  <li>el modelo de tu dispositivo y la versión del sistema operativo;</li>
+  <li>tu interfaz de audio, si usas una;</li>
+  <li>los pasos para que ocurra el problema, lo que esperabas y lo que pasó;</li>
+  <li>una captura de pantalla, si ayuda.</li>
+</ul>
+<p class="note">Los issues son públicos. Nunca incluyas contraseñas, códigos de inicio de sesión, tokens, direcciones de correo electrónico u otros datos personales. Si adjuntas un archivo de registro de la carpeta <code>logs</code> de Windows, revísalo antes.</p>
+</details>
+
+<p class="top"><a href="#top">↑ Volver arriba</a></p>
+</section>
+
+</main>
+
+<footer class="site">
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="privacy.html">Privacy</a></li>
+    <li><a href="terms.html">Terms</a></li>
+    <li><a href="https://github.com/KWONTOBI/AmpNest/issues">Contact (GitHub Issues)</a></li>
+  </ul>
+  <p>This website uses no cookies, no analytics and no external scripts or fonts.</p>
+</footer>
+</body>
+</html>
