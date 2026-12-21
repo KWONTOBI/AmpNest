@@ -69,11 +69,11 @@ jobs:
     # points at this image today; the explicit label keeps the toolchain from moving under a release.
     runs-on: windows-2025-vs2026
     timeout-minutes: 60
-    env:
-      # Optional. Google Drive backup on Windows needs the desktop OAuth client secret (read by the source's
-      # generateDesktopOAuthSecret Gradle task). Empty = the app shows Drive backup as "not set up".
-      # Its value is never printed; only a yes/no line is.
-      AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET }}
+    # Optional secret AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET: Google Drive backup on Windows needs the desktop OAuth
+    # client secret (read by the source's generateDesktopOAuthSecret Gradle task into the app resources). Empty = the
+    # app shows Drive backup as "not set up". It is given only to the steps that run Gradle on the app (same value in
+    # each, so the generated resource never changes between steps), not to the whole job and its third-party actions.
+    # Its value is never printed; only a yes/no line is.
     outputs:
       version: ${{ steps.version.outputs.version }}
       source_sha: ${{ steps.version.outputs.source_sha }}
@@ -96,6 +96,7 @@ jobs:
           WANT_VERSION: ${{ inputs.version }}
           MODE: ${{ inputs.mode }}
           HAVE_KEY: ${{ secrets.AMPNEST_SRC_DEPLOY_KEY != '' }}
+          AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET }}
         run: |
           if ($env:HAVE_KEY -ne 'true') {
             Write-Host "::error::Secret AMPNEST_SRC_DEPLOY_KEY is missing (Settings > Secrets and variables > Actions). See BUILD-NOTES.md."
@@ -189,8 +190,12 @@ jobs:
           # Read the log only after the block has closed it.
           $nativeLog = Get-Content (Join-Path (Get-LogDir) 'native-build.log') -Raw
           if ($nativeLog -notmatch 'check-dll: OK') { Write-Host "::error::check-dll.ps1 did not report OK (see the encrypted logs)"; exit 1 }
-          $m = [regex]::Match($nativeLog, '(\d+)% tests passed, (\d+) tests failed out of (\d+)')
-          if ($m.Success) { Write-Public "ctest: $($m.Groups[3].Value) tests, $($m.Groups[2].Value) failed" }
+          # CTest prints "100% tests passed out of 36" (no "N tests failed" part) when every test passes.
+          $m = [regex]::Match($nativeLog, '(\d+)% tests passed(?:, (\d+) tests failed)? out of (\d+)')
+          if ($m.Success) {
+            $failed = if ($m.Groups[2].Success) { $m.Groups[2].Value } else { '0' }
+            Write-Public "ctest: $($m.Groups[3].Value) tests, $failed failed"
+          } else { Write-Public "ctest: summary line not found (see the encrypted logs)" }
           Write-Public "geminam.dll: $((Get-Item "$env:GEMI_NATIVE_DIR/geminam.dll").Length) bytes"
 
       - name: engine_render x2 (determinism) + parity vs macOS arm64 golden
@@ -236,6 +241,8 @@ jobs:
           if ($state.m4aSkipped) { Write-Public "decode_probe: m4a skipped (no Media Foundation AAC decoder on this runner image)" }
 
       - name: Unit tests (desktop)
+        env:
+          AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET }}
         run: |
           Import-Module $env:AMPNEST_CI -Force
           Invoke-Quiet -Name 'unit-tests' -Script {
@@ -257,6 +264,8 @@ jobs:
       - name: Older test installer (upgrade-from, BUILD - 1, test only)
         id: older
         if: inputs.mode != 'test'
+        env:
+          AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET }}
         run: |
           Import-Module $env:AMPNEST_CI -Force
           $p = $env:GEMI_DESKTOP_VERSION.Split('.')
@@ -280,6 +289,8 @@ jobs:
 
       - name: App image (createDistributable) + runtime modules
         if: inputs.mode != 'test'
+        env:
+          AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET }}
         run: |
           Import-Module $env:AMPNEST_CI -Force
           Invoke-Quiet -Name 'app-image' -Script {
@@ -312,6 +323,8 @@ jobs:
       # per-user install, the MSI installs the app image file for file, geminam.dll = the built one, no debug files.
       - name: Installers (MSI + EXE) + installer checks (check-package.ps1)
         if: inputs.mode != 'test'
+        env:
+          AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET }}
         run: |
           Import-Module $env:AMPNEST_CI -Force
           $state = @{}
@@ -337,6 +350,8 @@ jobs:
       - name: Snapshots (Gradle run + packaged AmpNest.exe)
         if: inputs.mode != 'test'
         timeout-minutes: 15
+        env:
+          AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET }}
         run: |
           Import-Module $env:AMPNEST_CI -Force
           $state = @{}
@@ -372,6 +387,8 @@ jobs:
       - name: Selftests (Gradle run + packaged AmpNest.exe)
         if: inputs.mode != 'test'
         timeout-minutes: 10
+        env:
+          AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET }}
         run: |
           Import-Module $env:AMPNEST_CI -Force
           Invoke-Quiet -Name 'selftest-gradle' -Script {
