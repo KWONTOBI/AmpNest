@@ -48,9 +48,11 @@ on:
 permissions:
   contents: read
 
+# One run per mode at a time. A new run waits instead of cancelling one that is still going,
+# so a quick mode=test never stops an installer or draft-release run half-way.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ inputs.mode }}
+  cancel-in-progress: false
 
 env:
   # Same values as the private desktop-windows.yml (paths are relative to ./src).
@@ -67,6 +69,11 @@ jobs:
     # points at this image today; the explicit label keeps the toolchain from moving under a release.
     runs-on: windows-2025-vs2026
     timeout-minutes: 60
+    env:
+      # Optional. Google Drive backup on Windows needs the desktop OAuth client secret (read by the source's
+      # generateDesktopOAuthSecret Gradle task). Empty = the app shows Drive backup as "not set up".
+      # Its value is never printed; only a yes/no line is.
+      AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET }}
     outputs:
       version: ${{ steps.version.outputs.version }}
       source_sha: ${{ steps.version.outputs.source_sha }}
@@ -99,6 +106,7 @@ jobs:
           Import-Module $env:AMPNEST_CI -Force
           $null = Get-LogDir
           Write-Public "mode: $env:MODE, source_ref: $env:SOURCE_REF, expected version: $(if ($env:WANT_VERSION) { $env:WANT_VERSION } else { '(any)' })"
+          Write-Public "Drive desktop client secret: $(if ($env:AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET) { 'yes' } else { 'no (Drive backup will show as not set up)' })"
 
       # Full history: the desktop version's BUILD number is the commit count of the source.
       - name: Checkout (private source, read-only deploy key)
@@ -482,6 +490,7 @@ jobs:
               Get-Process java -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
             }
           }
+          exit 0
 
       # Installers only (no logs, no source, no build folders). Short retention: the release copy is what users get.
       - name: Upload installers (MSI + EXE + SHA256SUMS.txt)

@@ -83,6 +83,36 @@ chmod 600 ~/.ssh/ampnest_buildlog.key
   `gh repo deploy-key delete <id> -R KWONTOBI/twoplusone-android`. Removing it stops all builds here at once.
 - Suggested repository setting (Settings > Actions > General): "Require approval for all outside collaborators" for
   workflows from fork pull requests.
+- Owner command (Mac Terminal; chained with `&&`, so a missing file stops it with a message and does not close the window):
+
+```
+ls -l ~/.ssh/ampnest_src_deploy ~/.ssh/ampnest_src_deploy.pub \
+  && gh repo deploy-key add ~/.ssh/ampnest_src_deploy.pub -R KWONTOBI/twoplusone-android --title "AmpNest public build (read-only)" \
+  && gh secret set AMPNEST_SRC_DEPLOY_KEY -R KWONTOBI/AmpNest < ~/.ssh/ampnest_src_deploy \
+  || echo "deploy key setup did not finish (see the message above)"
+gh repo deploy-key list -R KWONTOBI/twoplusone-android
+gh secret list -R KWONTOBI/AmpNest
+```
+
+## Optional secret: Google Drive backup on Windows
+
+- `AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET`: the desktop OAuth client secret from Google Cloud. Without it the Windows
+  installer still builds, but the app shows Drive backup as "not set up". The run prints only "yes" or "no".
+- Set it after Google Cloud gives it: `gh secret set AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET -R KWONTOBI/AmpNest`
+  (paste the value when asked; it is not shown).
+- The client IDs themselves live in the private source (iOS `GoogleDriveConfig`, Kotlin `sync/google_oauth.json`).
+  Until they are filled in, the pages say Drive backup is "being prepared".
+
+## Release rules
+
+- Every Android APK must be signed with the same release key, kept only on the owner's Mac. Then installing a newer
+  APK over the old one keeps presets and settings, as the Support page says. If the key ever changes, the Support page
+  must tell users to export presets, uninstall and reinstall.
+- Google verification: when Google Cloud asks to verify the site, add the `google<token>.html` file that Search Console
+  gives to `docs/` (it is not a secret), push, verify, then enter https://kwontobi.github.io/AmpNest/,
+  `/privacy.html` and `/terms.html` on the OAuth consent screen.
+- Commit only with the GitHub noreply address (`356420364+KWONTOBI@users.noreply.github.com`, set in this clone's
+  git config). Never push a commit whose author or committer is a personal email address.
 
 ---
 
@@ -97,4 +127,6 @@ chmod 600 ~/.ssh/ampnest_buildlog.key
   `build/decrypt-logs.sh <실행 번호>`
 - 비공개 코드를 읽는 열쇠는 **읽기 전용**입니다. 이 열쇠로는 코드를 바꿀 수 없습니다.
 - 아직 코드 서명이 없어서 윈도우가 경고를 보일 수 있습니다. 실제 기기 확인은 지금처럼 Boot Camp 맥북에서 합니다.
+- 구글 드라이브 백업(Windows)용 비밀값 `AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET`은 선택입니다. 없으면 설치 파일은 만들어지지만 앱에서 드라이브 백업이 '설정 안 됨'으로 보입니다.
+- Android APK는 항상 같은 서명 열쇠(이 맥에만 있음)로 서명합니다. 그래야 새 버전을 덮어 설치해도 프리셋과 설정이 남습니다.
 - 모르는 것은 Claude에게 한국어로 물어보세요. 예: "윈도우 설치 파일 만들어줘"

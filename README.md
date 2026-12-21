@@ -57,7 +57,7 @@ If the values differ, do not install the file. Download it again from Releases.
 
 ## Privacy in short
 
-The developer collects no personal data: no account, no developer servers, no analytics, no ads, no tracking. Everything stays on your device. Google Drive backup is optional and goes only to a hidden app folder in your own Drive. Details: [Privacy Policy](https://kwontobi.github.io/AmpNest/privacy.html).
+The developer collects no personal data: no account, no developer servers, no analytics, no ads, no tracking. Everything stays on your device. Google Drive backup is optional and goes only to a hidden app folder in your own Drive (being prepared: it turns on once Google's review of the sign-in is finished). Details: [Privacy Policy](https://kwontobi.github.io/AmpNest/privacy.html).
 
 ## Support
 
@@ -122,7 +122,7 @@ shasum -a 256 ~/Downloads/AmpNest-<version>.apk
 
 ### 개인정보 요약
 
-개발자는 개인정보를 수집하지 않습니다. 회원 가입, 개발자 서버, 분석, 광고, 추적이 없습니다. 모든 것은 기기 안에 남습니다. Google Drive 백업은 선택 기능이며, 사용자 본인 Drive의 앱 전용 숨김 폴더에만 저장됩니다. 자세한 내용: [개인정보 처리방침](https://kwontobi.github.io/AmpNest/privacy.html#ko).
+개발자는 개인정보를 수집하지 않습니다. 회원 가입, 개발자 서버, 분석, 광고, 추적이 없습니다. 모든 것은 기기 안에 남습니다. Google Drive 백업은 선택 기능이며, 사용자 본인 Drive의 앱 전용 숨김 폴더에만 저장됩니다(준비 중: Google의 로그인 심사가 끝나면 켜집니다). 자세한 내용: [개인정보 처리방침](https://kwontobi.github.io/AmpNest/privacy.html#ko).
 
 ### 지원
 
@@ -187,7 +187,7 @@ shasum -a 256 ~/Downloads/AmpNest-<version>.apk
 
 ### プライバシーの概要
 
-開発者は個人データを収集しません。アカウント、開発者のサーバー、分析、広告、トラッキングはありません。すべて端末内に残ります。Google ドライブのバックアップは任意で、ご自身のドライブ内のアプリ専用の非表示フォルダにだけ保存されます。詳しくは[プライバシーポリシー](https://kwontobi.github.io/AmpNest/privacy.html#ja)をご覧ください。
+開発者は個人データを収集しません。アカウント、開発者のサーバー、分析、広告、トラッキングはありません。すべて端末内に残ります。Google ドライブのバックアップは任意で、ご自身のドライブ内のアプリ専用の非表示フォルダにだけ保存されます（準備中：Google によるサインインの審査が終わると使えるようになります）。詳しくは[プライバシーポリシー](https://kwontobi.github.io/AmpNest/privacy.html#ja)をご覧ください。
 
 ### サポート
 
@@ -252,7 +252,7 @@ shasum -a 256 ~/Downloads/AmpNest-<version>.apk
 
 ### 隐私简介
 
-开发者不收集任何个人数据：没有账号、没有开发者服务器、没有分析、没有广告、没有跟踪。所有内容都留在你的设备上。Google 云端硬盘备份是可选的，只保存到你自己云端硬盘中本应用专用的隐藏文件夹。详情请见[隐私政策](https://kwontobi.github.io/AmpNest/privacy.html#zh-Hans)。
+开发者不收集任何个人数据：没有账号、没有开发者服务器、没有分析、没有广告、没有跟踪。所有内容都留在你的设备上。Google 云端硬盘备份是可选的，只保存到你自己云端硬盘中本应用专用的隐藏文件夹（准备中：Google 完成登录审核后即可使用）。详情请见[隐私政策](https://kwontobi.github.io/AmpNest/privacy.html#zh-Hans)。
 
 ### 支持
 
@@ -317,7 +317,7 @@ Si los valores no coinciden, no instales el archivo. Descárgalo de nuevo desde 
 
 ### Privacidad en resumen
 
-El desarrollador no recopila datos personales: no hay cuenta, ni servidores del desarrollador, ni analítica, ni anuncios, ni rastreo. Todo se queda en tu dispositivo. La copia de seguridad en Google Drive es opcional y va solo a una carpeta oculta de la app en tu propio Drive. Detalles: [Política de privacidad](https://kwontobi.github.io/AmpNest/privacy.html#es).
+El desarrollador no recopila datos personales: no hay cuenta, ni servidores del desarrollador, ni analítica, ni anuncios, ni rastreo. Todo se queda en tu dispositivo. La copia de seguridad en Google Drive es opcional y va solo a una carpeta oculta de la app en tu propio Drive (en preparación: se activará cuando Google termine de revisar el inicio de sesión). Detalles: [Política de privacidad](https://kwontobi.github.io/AmpNest/privacy.html#es).
 
 ### Soporte
 
