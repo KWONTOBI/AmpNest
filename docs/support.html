@@ -38,6 +38,7 @@
 <section class="lang" id="en" lang="en">
 <h1>AmpNest Support</h1>
 <p>Downloads: <a href="https://github.com/KWONTOBI/AmpNest/releases">GitHub Releases</a> (Android and Windows). iPhone, iPad and Mac: App Store – coming soon.</p>
+<!-- RELEASE DAY: above, "App Store – coming soon" becomes <a href="APP_STORE_ADDRESS">App Store</a> -->
 <p>How-to videos: coming soon.</p>
 
 <h2>Frequently asked questions</h2>
@@ -51,7 +52,7 @@
   <li>Tap <strong>Install</strong>. If Google Play Protect shows a warning, install only if you downloaded the file from the official Releases page.</li>
   <li>You can turn <strong>Allow from this source</strong> off again afterwards.</li>
 </ol>
-<p>Android 8.0 or later is required.</p>
+<p>Android 8.0 or later on a 64-bit (ARM64) phone or tablet is required. On older 32-bit devices Android says "App not installed".</p>
 </details>
 
 <details>
@@ -60,7 +61,7 @@
   <li>From the <a href="https://github.com/KWONTOBI/AmpNest/releases">Releases page</a>, download <code>AmpNest-&lt;version&gt;.msi</code> (recommended; the <code>.exe</code> works the same way).</li>
   <li>Double-click the file.</li>
   <li>The installer is not code-signed yet, so Windows SmartScreen may show a blue "Windows protected your PC" window. Click <strong>More info</strong>, then <strong>Run anyway</strong>. Do this only for a file from the official Releases page.</li>
-  <li>A small window shows a progress bar and closes by itself. AmpNest is then in the Start menu and on the desktop. No administrator rights are needed.</li>
+  <li>A small window shows a progress bar and closes by itself. AmpNest is then in the Start menu and on the desktop. No administrator rights are needed. The Windows list of installed apps shows KWON YOUNG DAE, the developer of AmpNest, as the publisher.</li>
 </ol>
 <p>If Windows says "This app has been blocked" and there is no Run button, Smart App Control is on. It blocks all unsigned apps. We do not recommend turning it off; a signed version is planned.</p>
 <p>No guitar sound? In Windows 11 open Settings &gt; Privacy &amp; security &gt; Microphone (Windows 10: Settings &gt; Privacy &gt; Microphone) and turn on <strong>Let desktop apps access your microphone</strong>. Then restart AmpNest.</p>
@@ -68,7 +69,7 @@
 
 <details>
 <summary>How do I check that a downloaded file is genuine (SHA-256)?</summary>
-<p>Each release lists the SHA-256 value of every file. Calculate the value of your file and compare it. They must match exactly.</p>
+<p>Each release has the SHA-256 value of every file in <code>SHA256SUMS-android.txt</code> and <code>SHA256SUMS-windows.txt</code>. Calculate the value of your file and compare it. They must match exactly.</p>
 <p>Windows (PowerShell, in the folder with the file):</p>
 <pre><code>Get-FileHash .\AmpNest-&lt;version&gt;.msi -Algorithm SHA256</code></pre>
 <p>macOS (Terminal):</p>
@@ -82,6 +83,19 @@
 </details>
 
 <details>
+<summary>There is no guitar sound.</summary>
+<ul>
+  <li>Allow AmpNest to use the microphone (audio input) in the settings of your device. On Windows this is <strong>Let desktop apps access your microphone</strong>. Then restart AmpNest.</li>
+  <li>With the built-in microphone and speaker the guitar input turns off by itself so that the microphone does not howl. Connect wired headphones or an audio interface, or tap [Turn on input] in the message at low volume. On iPhone and iPad the guitar sound does not go to Bluetooth headphones.</li>
+</ul>
+</details>
+
+<details>
+<summary>Why do I hear no amp sound with a factory tone?</summary>
+<p>No amp model is included. Load an amp first: tap [TONE3000] or [Files] on the amp block. The app keeps your amp when you change factory tones. Cabinets are built in.</p>
+</details>
+
+<details>
 <summary>The sound is late (latency). What can I do?</summary>
 <ul>
   <li>Use an audio interface and wired headphones or speakers. Bluetooth headphones add too much delay for playing.</li>
@@ -92,8 +106,13 @@
 </details>
 
 <details>
+<summary>Why does the sound go on when I leave the app?</summary>
+<p>So that you can look at a lesson or lock the screen while you play. To stop it, tap [RUNNING] in the app (on Android also [Turn off] in the notification). On phones and tablets it turns off by itself after 20 minutes without sound.</p>
+</details>
+
+<details>
 <summary>Where is my data stored?</summary>
-<p>On your device. On Windows the folder is <code>%LOCALAPPDATA%\AmpNest Data</code> (presets, settings, models, IRs, recordings and log files). Uninstalling on Windows keeps this folder. Google Drive backup is optional and goes only to a hidden app folder in your own Drive. See the <a href="privacy.html#en">Privacy Policy</a>.</p>
+<p>On your device. On Windows the folder is <code>%LOCALAPPDATA%\AmpNest Data</code> (presets, settings, models, IRs, recordings and log files). Uninstalling on Windows keeps this folder. If the backup of your phone or tablet itself (Google backup or iCloud Backup) is on, it can include AmpNest's data. Google Drive backup is optional and goes only to a hidden app folder in your own Drive. See the <a href="privacy.html#en">Privacy Policy</a>.</p>
 </details>
 
 <details>
@@ -117,6 +136,7 @@
 <section class="lang" id="ko" lang="ko">
 <h1>AmpNest 지원</h1>
 <p>내려받기: <a href="https://github.com/KWONTOBI/AmpNest/releases">GitHub Releases</a> (Android, Windows). iPhone, iPad, Mac: App Store – 곧 나옵니다.</p>
+<!-- RELEASE DAY: above, "App Store – 곧 나옵니다" becomes <a href="APP_STORE_ADDRESS">App Store</a> -->
 <p>사용법 영상: 곧 올라옵니다.</p>
 
 <h2>자주 묻는 질문</h2>
@@ -130,7 +150,7 @@
   <li><strong>설치</strong>를 누릅니다. Google Play 프로텍트 경고가 나오면, 공식 Releases 페이지에서 받은 파일일 때만 설치하세요.</li>
   <li>설치가 끝나면 <strong>이 출처 허용</strong>을 다시 꺼도 됩니다.</li>
 </ol>
-<p>Android 8.0 이상이 필요합니다.</p>
+<p>Android 8.0 이상, 64비트(ARM64) 휴대폰·태블릿이 필요합니다. 오래된 32비트 기기에서는 '앱이 설치되지 않음'이라고 나옵니다.</p>
 </details>
 
 <details>
@@ -139,7 +159,7 @@
   <li><a href="https://github.com/KWONTOBI/AmpNest/releases">Releases 페이지</a>에서 <code>AmpNest-&lt;버전&gt;.msi</code>를 받습니다(권장. <code>.exe</code>도 같은 방식으로 동작합니다).</li>
   <li>파일을 두 번 누릅니다.</li>
   <li>설치 파일에 아직 코드 서명이 없어서, Windows SmartScreen이 파란색 "Windows의 PC 보호" 창을 띄울 수 있습니다. <strong>추가 정보</strong>를 누른 뒤 <strong>실행</strong>을 누르세요. 공식 Releases 페이지에서 받은 파일일 때만 이렇게 하세요.</li>
-  <li>작은 창에 진행 막대가 나왔다가 저절로 닫힙니다. 그러면 시작 메뉴와 바탕화면에 AmpNest가 생깁니다. 관리자 권한은 필요 없습니다.</li>
+  <li>작은 창에 진행 막대가 나왔다가 저절로 닫힙니다. 그러면 시작 메뉴와 바탕화면에 AmpNest가 생깁니다. 관리자 권한은 필요 없습니다. Windows의 설치된 앱 목록에는 게시자가 AmpNest 개발자인 KWON YOUNG DAE로 나옵니다.</li>
 </ol>
 <p>"이 앱이 차단되었습니다"가 나오고 [실행] 버튼이 없다면 '스마트 앱 컨트롤'이 켜져 있는 것입니다. 이 기능은 서명이 없는 앱을 모두 막습니다. 끄는 것은 권하지 않으며, 서명된 버전을 준비하고 있습니다.</p>
 <p>기타 소리가 안 들어오나요? Windows 11은 설정 &gt; 개인 정보 및 보안 &gt; 마이크(Windows 10은 설정 &gt; 개인 정보 &gt; 마이크)에서 <strong>데스크톱 앱이 마이크에 액세스하도록 허용</strong>을 켜고 AmpNest를 다시 켜세요.</p>
@@ -147,7 +167,7 @@
 
 <details>
 <summary>받은 파일이 진짜인지 어떻게 확인하나요? (SHA-256)</summary>
-<p>각 릴리스에는 모든 파일의 SHA-256 값이 적혀 있습니다. 내 파일의 값을 계산해서 비교하세요. 완전히 같아야 합니다.</p>
+<p>각 릴리스의 <code>SHA256SUMS-android.txt</code>와 <code>SHA256SUMS-windows.txt</code>에 모든 파일의 SHA-256 값이 적혀 있습니다. 내 파일의 값을 계산해서 비교하세요. 완전히 같아야 합니다.</p>
 <p>Windows (파일이 있는 폴더에서 PowerShell):</p>
 <pre><code>Get-FileHash .\AmpNest-&lt;version&gt;.msi -Algorithm SHA256</code></pre>
 <p>macOS (터미널):</p>
@@ -161,6 +181,19 @@
 </details>
 
 <details>
+<summary>기타 소리가 안 나요.</summary>
+<ul>
+  <li>기기 설정에서 AmpNest가 마이크(오디오 입력)를 쓰도록 허용하세요. Windows에서는 <strong>데스크톱 앱이 마이크에 액세스하도록 허용</strong>입니다. 그다음 AmpNest를 다시 켜세요.</li>
+  <li>내장 마이크와 내장 스피커를 함께 쓰면 하울링을 막으려고 기타 입력이 저절로 꺼집니다. 유선 헤드폰이나 오디오 인터페이스를 연결하거나, 소리를 줄이고 안내 줄의 [기타 입력 켜기]를 누르세요. iPhone과 iPad에서는 기타 소리가 블루투스 헤드폰으로 나가지 않습니다.</li>
+</ul>
+</details>
+
+<details>
+<summary>팩토리 톤을 골랐는데 왜 앰프 소리가 안 나나요?</summary>
+<p>앰프 모델은 들어 있지 않습니다. 먼저 앰프 블록의 [TONE3000]이나 [파일]로 앰프 모델을 불러오세요. 팩토리 톤을 바꿔도 불러온 앰프는 그대로 남습니다. 캐비닛은 내장되어 있습니다.</p>
+</details>
+
+<details>
 <summary>소리가 늦게 나와요(지연). 어떻게 하나요?</summary>
 <ul>
   <li>오디오 인터페이스와 유선 헤드폰이나 스피커를 쓰세요. 블루투스 헤드폰은 연주하기에는 지연이 너무 큽니다.</li>
@@ -171,8 +204,13 @@
 </details>
 
 <details>
+<summary>앱을 나가도 왜 소리가 계속 나나요?</summary>
+<p>연주하면서 다른 앱을 보거나 화면을 잠글 수 있게 하기 위해서입니다. 끄려면 앱에서 [작동 중]을 누르세요(Android는 알림의 [끄기]도 됩니다). 휴대폰과 태블릿에서는 20분 동안 소리가 없으면 저절로 꺼집니다.</p>
+</details>
+
+<details>
 <summary>내 데이터는 어디에 저장되나요?</summary>
-<p>사용자의 기기 안에 저장됩니다. Windows에서는 <code>%LOCALAPPDATA%\AmpNest Data</code> 폴더(프리셋, 설정, 모델, IR, 녹음, 기록 파일)입니다. Windows에서 앱을 제거해도 이 폴더는 남습니다. Google Drive 백업은 선택 기능이며, 사용자 본인 Drive의 앱 전용 숨김 폴더에만 저장됩니다. <a href="privacy.html#ko">개인정보 처리방침</a>을 참고하세요.</p>
+<p>사용자의 기기 안에 저장됩니다. Windows에서는 <code>%LOCALAPPDATA%\AmpNest Data</code> 폴더(프리셋, 설정, 모델, IR, 녹음, 기록 파일)입니다. Windows에서 앱을 제거해도 이 폴더는 남습니다. 휴대폰이나 태블릿 자체의 백업(Google 백업, iCloud 백업)이 켜져 있으면 AmpNest의 데이터도 그 백업에 들어갈 수 있습니다. Google Drive 백업은 선택 기능이며, 사용자 본인 Drive의 앱 전용 숨김 폴더에만 저장됩니다. <a href="privacy.html#ko">개인정보 처리방침</a>을 참고하세요.</p>
 </details>
 
 <details>
@@ -195,6 +233,7 @@
 <section class="lang" id="ja" lang="ja">
 <h1>AmpNest サポート</h1>
 <p>ダウンロード：<a href="https://github.com/KWONTOBI/AmpNest/releases">GitHub Releases</a>（Android、Windows）。iPhone、iPad、Mac：App Store – 近日公開。</p>
+<!-- RELEASE DAY: above, "App Store – 近日公開" becomes <a href="APP_STORE_ADDRESS">App Store</a> -->
 <p>使い方動画：近日公開。</p>
 
 <h2>よくある質問</h2>
@@ -208,7 +247,7 @@
   <li><strong>インストール</strong>をタップします。Google Play プロテクトの警告が出た場合は、公式 Releases ページから入手したファイルのときだけインストールしてください。</li>
   <li>インストール後は<strong>この提供元のアプリを許可</strong>をオフに戻してもかまいません。</li>
 </ol>
-<p>Android 8.0 以降が必要です。</p>
+<p>Android 8.0 以降の 64 ビット（ARM64）スマートフォンまたはタブレットが必要です。古い 32 ビット端末では「アプリはインストールされていません」と表示されます。</p>
 </details>
 
 <details>
@@ -217,7 +256,7 @@
   <li><a href="https://github.com/KWONTOBI/AmpNest/releases">Releases ページ</a>から <code>AmpNest-&lt;バージョン&gt;.msi</code> をダウンロードします（推奨。<code>.exe</code> も同じように使えます）。</li>
   <li>ファイルをダブルクリックします。</li>
   <li>インストーラーにはまだコード署名がないため、Windows SmartScreen が青い「Windows によって PC が保護されました」画面を表示することがあります。<strong>詳細情報</strong>をクリックし、<strong>実行</strong>をクリックしてください。公式 Releases ページから入手したファイルのときだけ行ってください。</li>
-  <li>小さなウィンドウに進行状況バーが表示され、自動で閉じます。これでスタートメニューとデスクトップに AmpNest が追加されます。管理者権限は不要です。</li>
+  <li>小さなウィンドウに進行状況バーが表示され、自動で閉じます。これでスタートメニューとデスクトップに AmpNest が追加されます。管理者権限は不要です。Windows のインストール済みアプリの一覧では、発行元として AmpNest の開発者 KWON YOUNG DAE が表示されます。</li>
 </ol>
 <p>「このアプリはブロックされました」と表示され［実行］ボタンがない場合は、スマート アプリ コントロールがオンになっています。署名のないアプリはすべてブロックされます。オフにすることはおすすめしません。署名付きバージョンを準備中です。</p>
 <p>ギターの音が入らない場合は、Windows 11 なら 設定 &gt; プライバシーとセキュリティ &gt; マイク（Windows 10 は 設定 &gt; プライバシー &gt; マイク）で<strong>デスクトップ アプリがマイクにアクセスできるようにする</strong>をオンにして、AmpNest を再起動してください。</p>
@@ -225,7 +264,7 @@
 
 <details>
 <summary>ダウンロードしたファイルが本物か確認するには？（SHA-256）</summary>
-<p>各リリースには、すべてのファイルの SHA-256 値が記載されています。お手元のファイルの値を計算して比べてください。完全に一致する必要があります。</p>
+<p>各リリースの <code>SHA256SUMS-android.txt</code> と <code>SHA256SUMS-windows.txt</code> に、すべてのファイルの SHA-256 値が記載されています。お手元のファイルの値を計算して比べてください。完全に一致する必要があります。</p>
 <p>Windows（ファイルがあるフォルダで PowerShell）：</p>
 <pre><code>Get-FileHash .\AmpNest-&lt;version&gt;.msi -Algorithm SHA256</code></pre>
 <p>macOS（ターミナル）：</p>
@@ -239,6 +278,19 @@
 </details>
 
 <details>
+<summary>ギターの音が出ません。</summary>
+<ul>
+  <li>端末の設定で、AmpNest によるマイク（オーディオ入力）の使用を許可してください。Windows では<strong>デスクトップ アプリがマイクにアクセスできるようにする</strong>です。そのあと AmpNest を再起動してください。</li>
+  <li>内蔵マイクと内蔵スピーカーを一緒に使うと、マイクのハウリングを防ぐため、ギター入力が自動でオフになります。有線のヘッドホンかオーディオインターフェースをつなぐか、音量を下げてからお知らせの［入力をオン］を押してください。iPhone と iPad では、ギターの音は Bluetooth ヘッドホンからは出ません。</li>
+</ul>
+</details>
+
+<details>
+<summary>ファクトリートーンを選んでもアンプの音が出ないのはなぜですか？</summary>
+<p>アンプモデルは付属していません。まずアンプブロックの［TONE3000］か［ファイル］でアンプモデルを読み込んでください。ファクトリートーンを変えても、読み込んだアンプはそのまま残ります。キャビネットは内蔵されています。</p>
+</details>
+
+<details>
 <summary>音が遅れて聞こえます（レイテンシー）。どうすればいいですか？</summary>
 <ul>
   <li>オーディオインターフェースと、有線のヘッドホンまたはスピーカーを使ってください。Bluetooth ヘッドホンは演奏には遅延が大きすぎます。</li>
@@ -249,8 +301,13 @@
 </details>
 
 <details>
+<summary>アプリを離れても音が続くのはなぜですか？</summary>
+<p>演奏しながらレッスン動画を見たり、画面をロックしたりできるようにするためです。止めるには、アプリで［動作中］を押してください（Android では通知の［オフにする］でも止められます）。スマートフォンとタブレットでは、20 分間音がないと自動でオフになります。</p>
+</details>
+
+<details>
 <summary>データはどこに保存されますか？</summary>
-<p>お使いの端末に保存されます。Windows では <code>%LOCALAPPDATA%\AmpNest Data</code> フォルダ（プリセット、設定、モデル、IR、録音、ログファイル）です。Windows ではアンインストールしてもこのフォルダは残ります。Google ドライブのバックアップは任意で、ご自身のドライブ内のアプリ専用の非表示フォルダにだけ保存されます。<a href="privacy.html#ja">プライバシーポリシー</a>をご覧ください。</p>
+<p>お使いの端末に保存されます。Windows では <code>%LOCALAPPDATA%\AmpNest Data</code> フォルダ（プリセット、設定、モデル、IR、録音、ログファイル）です。Windows ではアンインストールしてもこのフォルダは残ります。スマートフォンやタブレット本体のバックアップ（Google バックアップ、iCloud バックアップ）がオンになっていると、AmpNest のデータもそのバックアップに含まれることがあります。Google ドライブのバックアップは任意で、ご自身のドライブ内のアプリ専用の非表示フォルダにだけ保存されます。<a href="privacy.html#ja">プライバシーポリシー</a>をご覧ください。</p>
 </details>
 
 <details>
@@ -273,6 +330,7 @@
 <section class="lang" id="zh-Hans" lang="zh-Hans">
 <h1>AmpNest 支持</h1>
 <p>下载：<a href="https://github.com/KWONTOBI/AmpNest/releases">GitHub Releases</a>（Android、Windows）。iPhone、iPad 和 Mac：App Store – 即将推出。</p>
+<!-- RELEASE DAY: above, "App Store – 即将推出" becomes <a href="APP_STORE_ADDRESS">App Store</a> -->
 <p>使用教程视频：即将推出。</p>
 
 <h2>常见问题</h2>
@@ -286,7 +344,7 @@
   <li>点按<strong>安装</strong>。如果 Google Play 保护机制显示警告，只有在文件来自官方 Releases 页面时才安装。</li>
   <li>安装完成后，可以再次关闭<strong>允许来自此来源的应用</strong>。</li>
 </ol>
-<p>需要 Android 8.0 或更高版本。</p>
+<p>需要 Android 8.0 或更高版本的 64 位（ARM64）手机或平板。在较旧的 32 位设备上，Android 会提示“应用未安装”。</p>
 </details>
 
 <details>
@@ -295,7 +353,7 @@
   <li>从 <a href="https://github.com/KWONTOBI/AmpNest/releases">Releases 页面</a>下载 <code>AmpNest-&lt;版本&gt;.msi</code>（推荐；<code>.exe</code> 的用法相同）。</li>
   <li>双击该文件。</li>
   <li>安装程序目前还没有代码签名，因此 Windows SmartScreen 可能会显示蓝色的“Windows 已保护你的电脑”窗口。请点击<strong>更多信息</strong>，再点击<strong>仍要运行</strong>。仅对来自官方 Releases 页面的文件这样做。</li>
-  <li>一个小窗口会显示进度条并自动关闭。之后“开始”菜单和桌面上就会出现 AmpNest。不需要管理员权限。</li>
+  <li>一个小窗口会显示进度条并自动关闭。之后“开始”菜单和桌面上就会出现 AmpNest。不需要管理员权限。在 Windows 的已安装应用列表中，发布者显示为 AmpNest 的开发者 KWON YOUNG DAE。</li>
 </ol>
 <p>如果 Windows 提示“此应用已被阻止”且没有“运行”按钮，说明“智能应用控制”已开启。它会阻止所有未签名的应用。我们不建议关闭它；签名版本正在准备中。</p>
 <p>没有吉他声音？在 Windows 11 中打开 设置 &gt; 隐私和安全性 &gt; 麦克风（Windows 10：设置 &gt; 隐私 &gt; 麦克风），开启<strong>允许桌面应用访问你的麦克风</strong>，然后重新启动 AmpNest。</p>
@@ -303,7 +361,7 @@
 
 <details>
 <summary>如何确认下载的文件是真的？（SHA-256）</summary>
-<p>每个发布版本都列出了所有文件的 SHA-256 值。请计算你手中文件的值并进行比较，两者必须完全一致。</p>
+<p>每个发布版本的 <code>SHA256SUMS-android.txt</code> 和 <code>SHA256SUMS-windows.txt</code> 中列出了所有文件的 SHA-256 值。请计算你手中文件的值并进行比较，两者必须完全一致。</p>
 <p>Windows（在文件所在的文件夹中打开 PowerShell）：</p>
 <pre><code>Get-FileHash .\AmpNest-&lt;version&gt;.msi -Algorithm SHA256</code></pre>
 <p>macOS（终端）：</p>
@@ -317,6 +375,19 @@
 </details>
 
 <details>
+<summary>没有吉他声音。</summary>
+<ul>
+  <li>请在设备的设置中允许 AmpNest 使用麦克风（音频输入）。在 Windows 上，该选项是<strong>允许桌面应用访问你的麦克风</strong>。然后重新启动 AmpNest。</li>
+  <li>同时使用内置麦克风和内置扬声器时，为防止麦克风啸叫，吉他输入会自动关闭。请连接有线耳机或音频接口，或先调低音量，再点提示条上的 [打开输入]。在 iPhone 和 iPad 上，吉他声音不会从蓝牙耳机播放。</li>
+</ul>
+</details>
+
+<details>
+<summary>选择了出厂音色，为什么没有音箱的声音？</summary>
+<p>应用不附带音箱模型。请先在音箱模块中用 [TONE3000] 或 [文件] 载入音箱模型。切换出厂音色时，已载入的音箱会保留。箱体已内置。</p>
+</details>
+
+<details>
 <summary>声音有延迟，怎么办？</summary>
 <ul>
   <li>使用音频接口，以及有线耳机或音箱。蓝牙耳机的延迟太大，不适合演奏。</li>
@@ -327,8 +398,13 @@
 </details>
 
 <details>
+<summary>离开应用后，为什么声音还在继续？</summary>
+<p>这是为了让你在演奏时可以查看教学视频或锁定屏幕。要停止，请在应用中点 [运行中]（在 Android 上也可以点通知中的 [关闭]）。在手机和平板上，20 分钟没有声音会自动关闭。</p>
+</details>
+
+<details>
 <summary>我的数据保存在哪里？</summary>
-<p>保存在你的设备上。在 Windows 上是 <code>%LOCALAPPDATA%\AmpNest Data</code> 文件夹（预设、设置、模型、IR、录音和日志文件）。在 Windows 上卸载后该文件夹仍会保留。Google 云端硬盘备份是可选的，只保存到你自己云端硬盘中本应用专用的隐藏文件夹。请参阅<a href="privacy.html#zh-Hans">隐私政策</a>。</p>
+<p>保存在你的设备上。在 Windows 上是 <code>%LOCALAPPDATA%\AmpNest Data</code> 文件夹（预设、设置、模型、IR、录音和日志文件）。在 Windows 上卸载后该文件夹仍会保留。如果手机或平板自身的备份（Google 备份或 iCloud 备份）已开启，其中也可能包含 AmpNest 的数据。Google 云端硬盘备份是可选的，只保存到你自己云端硬盘中本应用专用的隐藏文件夹。请参阅<a href="privacy.html#zh-Hans">隐私政策</a>。</p>
 </details>
 
 <details>
@@ -351,6 +427,7 @@
 <section class="lang" id="es" lang="es">
 <h1>Soporte de AmpNest</h1>
 <p>Descargas: <a href="https://github.com/KWONTOBI/AmpNest/releases">GitHub Releases</a> (Android y Windows). iPhone, iPad y Mac: App Store – próximamente.</p>
+<!-- RELEASE DAY: above, "App Store – próximamente" becomes <a href="APP_STORE_ADDRESS">App Store</a> -->
 <p>Videos tutoriales: próximamente.</p>
 
 <h2>Preguntas frecuentes</h2>
@@ -364,7 +441,7 @@
   <li>Toca <strong>Instalar</strong>. Si Google Play Protect muestra un aviso, instala solo si descargaste el archivo de la página oficial de Releases.</li>
   <li>Después puedes volver a desactivar <strong>Permitir de esta fuente</strong>.</li>
 </ol>
-<p>Se necesita Android 8.0 o posterior.</p>
+<p>Se necesita un teléfono o tableta de 64 bits (ARM64) con Android 8.0 o posterior. En dispositivos antiguos de 32 bits, Android dice «No se ha instalado la aplicación».</p>
 </details>
 
 <details>
@@ -373,7 +450,7 @@
   <li>En la <a href="https://github.com/KWONTOBI/AmpNest/releases">página de Releases</a>, descarga <code>AmpNest-&lt;versión&gt;.msi</code> (recomendado; el <code>.exe</code> funciona igual).</li>
   <li>Haz doble clic en el archivo.</li>
   <li>El instalador aún no tiene firma de código, así que Windows SmartScreen puede mostrar una ventana azul «Windows protegió su PC». Haz clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todas formas</strong>. Hazlo solo con un archivo de la página oficial de Releases.</li>
-  <li>Una pequeña ventana muestra una barra de progreso y se cierra sola. AmpNest aparece entonces en el menú Inicio y en el escritorio. No se necesitan permisos de administrador.</li>
+  <li>Una pequeña ventana muestra una barra de progreso y se cierra sola. AmpNest aparece entonces en el menú Inicio y en el escritorio. No se necesitan permisos de administrador. En la lista de aplicaciones instaladas de Windows, el editor es KWON YOUNG DAE, el desarrollador de AmpNest.</li>
 </ol>
 <p>Si Windows dice «Esta aplicación se ha bloqueado» y no hay botón Ejecutar, está activado el Control inteligente de aplicaciones, que bloquea todas las apps sin firma. No recomendamos desactivarlo; está prevista una versión firmada.</p>
 <p>¿No suena la guitarra? En Windows 11 abre Configuración &gt; Privacidad y seguridad &gt; Micrófono (Windows 10: Configuración &gt; Privacidad &gt; Micrófono) y activa <strong>Permitir que las aplicaciones de escritorio accedan al micrófono</strong>. Después reinicia AmpNest.</p>
@@ -381,7 +458,7 @@
 
 <details>
 <summary>¿Cómo compruebo que un archivo descargado es auténtico (SHA-256)?</summary>
-<p>Cada versión publicada indica el valor SHA-256 de cada archivo. Calcula el valor de tu archivo y compáralo. Deben coincidir exactamente.</p>
+<p>Cada versión publicada indica el valor SHA-256 de cada archivo en <code>SHA256SUMS-android.txt</code> y <code>SHA256SUMS-windows.txt</code>. Calcula el valor de tu archivo y compáralo. Deben coincidir exactamente.</p>
 <p>Windows (PowerShell, en la carpeta del archivo):</p>
 <pre><code>Get-FileHash .\AmpNest-&lt;version&gt;.msi -Algorithm SHA256</code></pre>
 <p>macOS (Terminal):</p>
@@ -395,6 +472,19 @@
 </details>
 
 <details>
+<summary>No se oye la guitarra.</summary>
+<ul>
+  <li>Permite que AmpNest use el micrófono (entrada de audio) en los ajustes de tu dispositivo. En Windows es <strong>Permitir que las aplicaciones de escritorio accedan al micrófono</strong>. Después reinicia AmpNest.</li>
+  <li>Con el micrófono y el altavoz integrados, la entrada de guitarra se apaga sola para que el micrófono no se acople. Conecta unos auriculares con cable o una interfaz de audio, o baja el volumen y toca [Activar entrada] en el aviso. En el iPhone y el iPad, el sonido de la guitarra no sale por auriculares Bluetooth.</li>
+</ul>
+</details>
+
+<details>
+<summary>¿Por qué no oigo un amplificador con un tono de fábrica?</summary>
+<p>La app no incluye modelos de amplificador. Carga uno primero: toca [TONE3000] o [Archivos] en el bloque de amplificador. La app conserva tu amplificador cuando cambias de tono de fábrica. Las cajas están integradas.</p>
+</details>
+
+<details>
 <summary>El sonido llega con retraso (latencia). ¿Qué puedo hacer?</summary>
 <ul>
   <li>Usa una interfaz de audio y auriculares o altavoces con cable. Los auriculares Bluetooth añaden demasiado retraso para tocar.</li>
@@ -405,8 +495,13 @@
 </details>
 
 <details>
+<summary>¿Por qué sigue el sonido cuando salgo de la app?</summary>
+<p>Para que puedas ver una lección o bloquear la pantalla mientras tocas. Para pararlo, toca [EN MARCHA] en la app ([ACTIVO] en iPhone, iPad y Mac; en Android también [Apagar] en la notificación). En teléfonos y tabletas se apaga solo tras 20 minutos sin sonido.</p>
+</details>
+
+<details>
 <summary>¿Dónde se guardan mis datos?</summary>
-<p>En tu dispositivo. En Windows, la carpeta es <code>%LOCALAPPDATA%\AmpNest Data</code> (presets, ajustes, modelos, IR, grabaciones y archivos de registro). Al desinstalar en Windows esta carpeta se conserva. La copia de seguridad en Google Drive es opcional y va solo a una carpeta oculta de la app en tu propio Drive. Consulta la <a href="privacy.html#es">Política de privacidad</a>.</p>
+<p>En tu dispositivo. En Windows, la carpeta es <code>%LOCALAPPDATA%\AmpNest Data</code> (presets, ajustes, modelos, IR, grabaciones y archivos de registro). Al desinstalar en Windows esta carpeta se conserva. Si está activada la copia de seguridad del propio teléfono o tableta (copia de Google o copia en iCloud), puede incluir los datos de AmpNest. La copia de seguridad en Google Drive es opcional y va solo a una carpeta oculta de la app en tu propio Drive. Consulta la <a href="privacy.html#es">Política de privacidad</a>.</p>
 </details>
 
 <details>

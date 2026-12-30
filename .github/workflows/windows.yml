@@ -16,9 +16,9 @@ name: Windows
 #
 # Modes (input mode)
 #  test           native build + ctest + engine checks + desktop unit tests. No installers. (~15 min)
-#  installer      test + app image, MSI + EXE, package checks, snapshots, selftests, smoke tests, SHA256SUMS.txt,
+#  installer      test + app image, MSI + EXE, package checks, snapshots, selftests, smoke tests, SHA256SUMS-windows.txt,
 #                 install / upgrade / uninstall test on a second clean runner. Installers kept 2 days. (~30 min)
-#  draft-release  installer + a DRAFT release "AmpNest <version>" in this repo with the installers and SHA256SUMS.txt.
+#  draft-release  installer + a DRAFT release "AmpNest <version>" in this repo with the installers and SHA256SUMS-windows.txt.
 #                 Drafts are visible only to people with write access; the owner publishes it by hand.
 #
 # Only manual runs (workflow_dispatch). No push / pull_request / schedule triggers: nothing runs on its own, and a
@@ -349,7 +349,7 @@ jobs:
       # packaged AmpNest.exe. The PNGs go only into the encrypted log bundle.
       - name: Snapshots (Gradle run + packaged AmpNest.exe)
         if: inputs.mode != 'test'
-        timeout-minutes: 15
+        timeout-minutes: 30
         env:
           AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.AMPNEST_GOOGLE_DESKTOP_CLIENT_SECRET }}
         run: |
@@ -472,8 +472,8 @@ jobs:
             if ($p.ExitCode -ne 0) { throw "GUI smoke (floating) failed (exit $($p.ExitCode))" }
           }
 
-      # dist/ (outside ./src): exactly AmpNest-<v>.msi, AmpNest-<v>.exe and SHA256SUMS.txt (sha256sum format).
-      - name: dist/ + SHA256SUMS.txt
+      # dist/ (outside ./src): exactly AmpNest-<v>.msi, AmpNest-<v>.exe and SHA256SUMS-windows.txt (sha256sum format).
+      - name: dist/ + SHA256SUMS-windows.txt
         if: inputs.mode != 'test'
         run: |
           Import-Module $env:AMPNEST_CI -Force
@@ -486,8 +486,8 @@ jobs:
           }
           Copy-Item -LiteralPath $env:GEMI_MSI, $env:GEMI_SETUP_EXE -Destination $dist
           $lines = foreach ($f in $want) { "$((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $dist $f)).Hash.ToLowerInvariant())  $f" }
-          # LF line ends, no BOM: 'sha256sum -c SHA256SUMS.txt' works on Linux, macOS (shasum -a 256 -c) and Git Bash.
-          [IO.File]::WriteAllText((Join-Path $dist 'SHA256SUMS.txt'), (($lines -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
+          # LF line ends, no BOM: 'sha256sum -c SHA256SUMS-windows.txt' works on Linux, macOS (shasum -a 256 -c) and Git Bash.
+          [IO.File]::WriteAllText((Join-Path $dist 'SHA256SUMS-windows.txt'), (($lines -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
           Add-PublicSummary "`n| File | Bytes | SHA-256 |`n|---|---:|---|"
           foreach ($f in $want) {
             $item = Get-Item -LiteralPath (Join-Path $dist $f)
@@ -510,7 +510,7 @@ jobs:
           exit 0
 
       # Installers only (no logs, no source, no build folders). Short retention: the release copy is what users get.
-      - name: Upload installers (MSI + EXE + SHA256SUMS.txt)
+      - name: Upload installers (MSI + EXE + SHA256SUMS-windows.txt)
         if: inputs.mode != 'test'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -670,33 +670,46 @@ jobs:
           cd dist
           ls -l
           [ "$(find . -type f | wc -l)" -eq 3 ] || { echo "::error::expected exactly 3 files in dist/"; exit 1; }
-          sha256sum -c SHA256SUMS.txt
+          sha256sum -c SHA256SUMS-windows.txt
           existing=$(gh release list --limit 1000 --json tagName --jq ".[] | select(.tagName == \"$tag\") | .tagName")
           if [ -n "$existing" ]; then
             echo "::error::A release for $tag already exists (maybe a draft). Delete it on GitHub first if it should be rebuilt."
             exit 1
           fi
           cat > ../release-notes.md <<EOF
-          AmpNest $VERSION for Windows 10 / 11 (64-bit).
+          AmpNest $VERSION for Windows and Android.
 
-          Files
+          **Windows 10 / 11 (64-bit)**
           - AmpNest-$VERSION.msi: installer (recommended)
           - AmpNest-$VERSION.exe: the same app as a setup program
-          - SHA256SUMS.txt: checksums to confirm the download is complete
+          - The installers are not code-signed yet. Windows SmartScreen may show "Windows protected your PC". Choose "More info", then "Run anyway", only for files downloaded from this page.
 
-          The installers are not code-signed yet. Windows SmartScreen may show "Windows protected your PC";
-          choose "More info", then "Run anyway", only for files downloaded from this page.
+          **Android 8.0 or later (64-bit phones and tablets)**
+          - The .apk file: open it on the phone. If your browser or file app says it cannot install unknown apps, tap [Settings] and turn on [Allow from this source].
+
+          SHA256SUMS-windows.txt and SHA256SUMS-android.txt: checksums to confirm that a download is complete.
+
+          No amp models are included: import your own files or download them from TONE3000. Cabinets are built in.
 
           Questions and problem reports: https://github.com/KWONTOBI/AmpNest/issues
 
           ---
-          AmpNest $VERSION Windows 10 / 11 (64비트)용입니다. 설치 파일(.msi 권장 또는 .exe)을 받아 실행하세요.
-          아직 코드 서명이 없어서 Windows가 경고를 보일 수 있습니다. 이 페이지에서 받은 파일만 [추가 정보] > [실행]을 누르세요.
+
+          AmpNest $VERSION 윈도우용과 안드로이드용입니다.
+
+          **Windows 10 / 11 (64비트)**
+          - AmpNest-$VERSION.msi(권장) 또는 AmpNest-$VERSION.exe를 받아 실행하세요.
+          - 아직 코드 서명이 없어서 Windows가 경고를 보일 수 있습니다. 이 페이지에서 받은 파일만 [추가 정보] > [실행]을 누르세요.
+
+          **Android 8.0 이상 (64비트 폰·태블릿)**
+          - .apk 파일을 폰에서 여세요. 브라우저나 파일 앱이 '출처를 알 수 없는 앱'을 설치할 수 없다고 나오면 [설정]을 누르고 [이 출처 허용]을 켜세요.
+
+          앰프 모델은 들어 있지 않습니다. 가지고 있는 파일을 불러오거나 TONE3000에서 받으세요. 캐비닛은 내장되어 있습니다.
 
           Build: $RUN_URL
           EOF
           gh release create "$tag" --draft --target "$GITHUB_SHA" \
             --title "AmpNest $VERSION" \
             --notes-file ../release-notes.md \
-            "AmpNest-$VERSION.msi" "AmpNest-$VERSION.exe" SHA256SUMS.txt
+            "AmpNest-$VERSION.msi" "AmpNest-$VERSION.exe" SHA256SUMS-windows.txt
           echo "Draft release $tag created (not published). The owner checks it and presses Publish." | tee -a "$GITHUB_STEP_SUMMARY"

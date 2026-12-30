@@ -4,6 +4,8 @@
 
 AmpNest is a guitar amp and effects app for iPhone, iPad, Mac, Android and Windows: neural amp models (NAM, RTNeural), cabinet IRs, effects, parallel chains, tuner, looper, a drum and bass backing band (My Team), scores, setlists and MIDI.
 
+No amp model is included: load your own file or get one from TONE3000. Cabinets are built in.
+
 This repository holds the **downloads** (in [Releases](https://github.com/KWONTOBI/AmpNest/releases)), the **website** (the `docs` folder, published with GitHub Pages) and the build workflow. **It does not contain the app's source code.**
 
 - Website: <https://kwontobi.github.io/AmpNest/>
@@ -12,10 +14,12 @@ This repository holds the **downloads** (in [Releases](https://github.com/KWONTO
 
 ## Download
 
+<!-- RELEASE DAY: in the table, "App Store – coming soon" becomes [App Store](APP_STORE_ADDRESS) -->
+
 | Platform | Where |
 |---|---|
 | iPhone, iPad, Mac | App Store – coming soon (one app for all three) |
-| Android 8.0 or later | `.apk` file in [Releases](https://github.com/KWONTOBI/AmpNest/releases) |
+| Android 8.0 or later (64-bit ARM device) | `.apk` file in [Releases](https://github.com/KWONTOBI/AmpNest/releases) |
 | Windows 10 / 11 (64-bit) | `.msi` (recommended) or `.exe` in [Releases](https://github.com/KWONTOBI/AmpNest/releases) |
 
 AmpNest is not on Google Play. Download the Android and Windows files only from this repository's Releases page.
@@ -39,7 +43,7 @@ To update, install the newer file over the old one. Your presets and settings ar
 
 ## Check the SHA-256 value
 
-Each release lists the SHA-256 value of every file (for example in `SHA256SUMS.txt`). Your file's value must match exactly. Replace the file name with yours.
+Each release has the SHA-256 value of every file in `SHA256SUMS-android.txt` and `SHA256SUMS-windows.txt`. Your file's value must match exactly. Replace the file name with yours.
 
 Windows (PowerShell):
 
@@ -57,7 +61,7 @@ If the values differ, do not install the file. Download it again from Releases.
 
 ## Privacy in short
 
-The developer collects no personal data: no account, no developer servers, no analytics, no ads, no tracking. Everything stays on your device. Google Drive backup is optional and goes only to a hidden app folder in your own Drive (being prepared: it turns on once Google's review of the sign-in is finished). Details: [Privacy Policy](https://kwontobi.github.io/AmpNest/privacy.html).
+The developer collects no personal data: no account, no developer servers, no analytics, no ads, no tracking. Nothing is sent to the developer. What you make is kept on your device; your device's own backup (iCloud or Google), if it is on, can include it. Google Drive backup is optional and goes only to a hidden app folder in your own Drive. Details: [Privacy Policy](https://kwontobi.github.io/AmpNest/privacy.html).
 
 ## Support
 
@@ -69,6 +73,8 @@ Read the [Support page](https://kwontobi.github.io/AmpNest/support.html) first. 
 
 AmpNest는 iPhone, iPad, Mac, Android, Windows에서 쓰는 기타 앰프·이펙트 앱입니다. 신경망 앰프 모델(NAM, RTNeural), 캐비닛 IR, 이펙트, 병렬 체인, 튜너, 루퍼, 드럼·베이스 반주 밴드(마이팀), 악보, 셋리스트, MIDI를 지원합니다.
 
+앰프 모델은 들어 있지 않습니다. 가지고 있는 파일을 불러오거나 TONE3000에서 받으세요. 캐비닛은 내장되어 있습니다.
+
 이 저장소에는 **내려받기 파일**([Releases](https://github.com/KWONTOBI/AmpNest/releases)), **웹사이트**(`docs` 폴더, GitHub Pages로 공개), 빌드 작업 설정이 있습니다. **앱의 소스 코드는 들어 있지 않습니다.**
 
 - 웹사이트: <https://kwontobi.github.io/AmpNest/>
@@ -77,10 +83,12 @@ AmpNest는 iPhone, iPad, Mac, Android, Windows에서 쓰는 기타 앰프·이�
 
 ### 내려받기
 
+<!-- RELEASE DAY: in the table, "App Store – 곧 나옵니다" becomes [App Store](APP_STORE_ADDRESS) -->
+
 | 플랫폼 | 받는 곳 |
 |---|---|
 | iPhone, iPad, Mac | App Store – 곧 나옵니다 (앱 하나로 세 기기 모두) |
-| Android 8.0 이상 | [Releases](https://github.com/KWONTOBI/AmpNest/releases)의 `.apk` 파일 |
+| Android 8.0 이상 (64비트 ARM 기기) | [Releases](https://github.com/KWONTOBI/AmpNest/releases)의 `.apk` 파일 |
 | Windows 10 / 11 (64비트) | [Releases](https://github.com/KWONTOBI/AmpNest/releases)의 `.msi`(권장) 또는 `.exe` |
 
 AmpNest는 Google Play에 없습니다. Android와 Windows 파일은 이 저장소의 Releases 페이지에서만 받으세요.
@@ -104,7 +112,7 @@ AmpNest는 Google Play에 없습니다. Android와 Windows 파일은 이 저장�
 
 ### SHA-256 값 확인
 
-각 릴리스에는 모든 파일의 SHA-256 값이 적혀 있습니다(예: `SHA256SUMS.txt`). 내 파일의 값과 완전히 같아야 합니다. 파일 이름은 내 파일 이름으로 바꾸세요.
+각 릴리스의 `SHA256SUMS-android.txt`와 `SHA256SUMS-windows.txt`에 모든 파일의 SHA-256 값이 적혀 있습니다. 내 파일의 값과 완전히 같아야 합니다. 파일 이름은 내 파일 이름으로 바꾸세요.
 
 Windows (PowerShell):
 
@@ -122,7 +130,7 @@ shasum -a 256 ~/Downloads/AmpNest-<version>.apk
 
 ### 개인정보 요약
 
-개발자는 개인정보를 수집하지 않습니다. 회원 가입, 개발자 서버, 분석, 광고, 추적이 없습니다. 모든 것은 기기 안에 남습니다. Google Drive 백업은 선택 기능이며, 사용자 본인 Drive의 앱 전용 숨김 폴더에만 저장됩니다(준비 중: Google의 로그인 심사가 끝나면 켜집니다). 자세한 내용: [개인정보 처리방침](https://kwontobi.github.io/AmpNest/privacy.html#ko).
+개발자는 개인정보를 수집하지 않습니다. 회원 가입, 개발자 서버, 분석, 광고, 추적이 없습니다. 개발자에게 보내는 것은 없습니다. 만든 것은 기기 안에 저장되며, 기기 자체의 백업(iCloud, Google)이 켜져 있으면 그 백업에도 들어갈 수 있습니다. Google Drive 백업은 선택 기능이며, 사용자 본인 Drive의 앱 전용 숨김 폴더에만 저장됩니다. 자세한 내용: [개인정보 처리방침](https://kwontobi.github.io/AmpNest/privacy.html#ko).
 
 ### 지원
 
@@ -134,6 +142,8 @@ shasum -a 256 ~/Downloads/AmpNest-<version>.apk
 
 AmpNest は iPhone、iPad、Mac、Android、Windows で使えるギターアンプ・エフェクトアプリです。ニューラルアンプモデル（NAM、RTNeural）、キャビネット IR、エフェクト、パラレルチェーン、チューナー、ルーパー、ドラムとベースの伴奏バンド（マイチーム）、楽譜、セットリスト、MIDI に対応しています。
 
+アンプモデルは付属していません。お持ちのファイルを読み込むか、TONE3000 で入手してください。キャビネットは内蔵されています。
+
 このリポジトリには**ダウンロードファイル**（[Releases](https://github.com/KWONTOBI/AmpNest/releases)）、**ウェブサイト**（`docs` フォルダ、GitHub Pages で公開）、ビルド用のワークフローがあります。**アプリのソースコードは含まれていません。**
 
 - ウェブサイト：<https://kwontobi.github.io/AmpNest/>
@@ -142,10 +152,12 @@ AmpNest は iPhone、iPad、Mac、Android、Windows で使えるギターアン�
 
 ### ダウンロード
 
+<!-- RELEASE DAY: in the table, "App Store – 近日公開" becomes [App Store](APP_STORE_ADDRESS) -->
+
 | プラットフォーム | 入手先 |
 |---|---|
 | iPhone、iPad、Mac | App Store – 近日公開（1 つのアプリで 3 つの端末に対応） |
-| Android 8.0 以降 | [Releases](https://github.com/KWONTOBI/AmpNest/releases) の `.apk` ファイル |
+| Android 8.0 以降（64 ビット ARM 端末） | [Releases](https://github.com/KWONTOBI/AmpNest/releases) の `.apk` ファイル |
 | Windows 10 / 11（64 ビット） | [Releases](https://github.com/KWONTOBI/AmpNest/releases) の `.msi`（推奨）または `.exe` |
 
 AmpNest は Google Play では配布していません。Android と Windows のファイルは、このリポジトリの Releases ページからのみ入手してください。
@@ -169,7 +181,7 @@ AmpNest は Google Play では配布していません。Android と Windows の
 
 ### SHA-256 値の確認
 
-各リリースには、すべてのファイルの SHA-256 値が記載されています（例：`SHA256SUMS.txt`）。お手元のファイルの値と完全に一致する必要があります。ファイル名はお手元のものに置き換えてください。
+各リリースの `SHA256SUMS-android.txt` と `SHA256SUMS-windows.txt` に、すべてのファイルの SHA-256 値が記載されています。お手元のファイルの値と完全に一致する必要があります。ファイル名はお手元のものに置き換えてください。
 
 Windows（PowerShell）：
 
@@ -187,7 +199,7 @@ shasum -a 256 ~/Downloads/AmpNest-<version>.apk
 
 ### プライバシーの概要
 
-開発者は個人データを収集しません。アカウント、開発者のサーバー、分析、広告、トラッキングはありません。すべて端末内に残ります。Google ドライブのバックアップは任意で、ご自身のドライブ内のアプリ専用の非表示フォルダにだけ保存されます（準備中：Google によるサインインの審査が終わると使えるようになります）。詳しくは[プライバシーポリシー](https://kwontobi.github.io/AmpNest/privacy.html#ja)をご覧ください。
+開発者は個人データを収集しません。アカウント、開発者のサーバー、分析、広告、トラッキングはありません。開発者に送られるものはありません。作ったものは端末に保存され、端末本体のバックアップ（iCloud、Google）がオンになっていると、そのバックアップにも含まれることがあります。Google ドライブのバックアップは任意で、ご自身のドライブ内のアプリ専用の非表示フォルダにだけ保存されます。詳しくは[プライバシーポリシー](https://kwontobi.github.io/AmpNest/privacy.html#ja)をご覧ください。
 
 ### サポート
 
@@ -199,6 +211,8 @@ shasum -a 256 ~/Downloads/AmpNest-<version>.apk
 
 AmpNest 是一款适用于 iPhone、iPad、Mac、Android 和 Windows 的吉他音箱与效果器应用：神经网络音箱模型（NAM、RTNeural）、箱体 IR、效果器、并联效果链、调音器、循环录音、鼓与贝斯伴奏乐队（我的乐队）、乐谱、歌单和 MIDI。
 
+应用不附带音箱模型：请载入你自己的文件，或从 TONE3000 获取。箱体已内置。
+
 本仓库包含**下载文件**（见 [Releases](https://github.com/KWONTOBI/AmpNest/releases)）、**网站**（`docs` 文件夹，通过 GitHub Pages 发布）以及构建工作流。**本仓库不包含应用的源代码。**
 
 - 网站：<https://kwontobi.github.io/AmpNest/>
@@ -207,10 +221,12 @@ AmpNest 是一款适用于 iPhone、iPad、Mac、Android 和 Windows 的吉他�
 
 ### 下载
 
+<!-- RELEASE DAY: in the table, "App Store – 即将推出" becomes [App Store](APP_STORE_ADDRESS) -->
+
 | 平台 | 获取位置 |
 |---|---|
 | iPhone、iPad、Mac | App Store – 即将推出（一个应用用于三种设备） |
-| Android 8.0 或更高版本 | [Releases](https://github.com/KWONTOBI/AmpNest/releases) 中的 `.apk` 文件 |
+| Android 8.0 或更高版本（64 位 ARM 设备） | [Releases](https://github.com/KWONTOBI/AmpNest/releases) 中的 `.apk` 文件 |
 | Windows 10 / 11（64 位） | [Releases](https://github.com/KWONTOBI/AmpNest/releases) 中的 `.msi`（推荐）或 `.exe` |
 
 AmpNest 未在 Google Play 上架。请只从本仓库的 Releases 页面下载 Android 和 Windows 文件。
@@ -234,7 +250,7 @@ AmpNest 未在 Google Play 上架。请只从本仓库的 Releases 页面下载 
 
 ### 核对 SHA-256 值
 
-每个发布版本都列出了所有文件的 SHA-256 值（例如在 `SHA256SUMS.txt` 中）。你的文件的值必须完全一致。请把文件名换成你的文件名。
+每个发布版本的 `SHA256SUMS-android.txt` 和 `SHA256SUMS-windows.txt` 中列出了所有文件的 SHA-256 值。你的文件的值必须完全一致。请把文件名换成你的文件名。
 
 Windows（PowerShell）：
 
@@ -252,7 +268,7 @@ shasum -a 256 ~/Downloads/AmpNest-<version>.apk
 
 ### 隐私简介
 
-开发者不收集任何个人数据：没有账号、没有开发者服务器、没有分析、没有广告、没有跟踪。所有内容都留在你的设备上。Google 云端硬盘备份是可选的，只保存到你自己云端硬盘中本应用专用的隐藏文件夹（准备中：Google 完成登录审核后即可使用）。详情请见[隐私政策](https://kwontobi.github.io/AmpNest/privacy.html#zh-Hans)。
+开发者不收集任何个人数据：没有账号、没有开发者服务器、没有分析、没有广告、没有跟踪。不会向开发者发送任何内容。你创建的内容保存在你的设备上；如果设备自身的备份（iCloud 或 Google）已开启，其中也可能包含这些内容。Google 云端硬盘备份是可选的，只保存到你自己云端硬盘中本应用专用的隐藏文件夹。详情请见[隐私政策](https://kwontobi.github.io/AmpNest/privacy.html#zh-Hans)。
 
 ### 支持
 
@@ -264,6 +280,8 @@ shasum -a 256 ~/Downloads/AmpNest-<version>.apk
 
 AmpNest es una app de amplificador y efectos para guitarra en iPhone, iPad, Mac, Android y Windows: modelos neuronales de amplificador (NAM, RTNeural), IR de caja, efectos, cadenas en paralelo, afinador, looper, una banda de batería y bajo (Mi Banda), partituras, setlists y MIDI.
 
+No incluye modelos de amplificador: carga tu propio archivo o consigue uno en TONE3000. Las cajas están integradas.
+
 Este repositorio contiene las **descargas** (en [Releases](https://github.com/KWONTOBI/AmpNest/releases)), el **sitio web** (la carpeta `docs`, publicada con GitHub Pages) y el flujo de compilación. **No contiene el código fuente de la app.**
 
 - Sitio web: <https://kwontobi.github.io/AmpNest/>
@@ -272,10 +290,12 @@ Este repositorio contiene las **descargas** (en [Releases](https://github.com/KW
 
 ### Descargar
 
+<!-- RELEASE DAY: in the table, "App Store – próximamente" becomes [App Store](APP_STORE_ADDRESS) -->
+
 | Plataforma | Dónde |
 |---|---|
 | iPhone, iPad, Mac | App Store – próximamente (una sola app para los tres) |
-| Android 8.0 o posterior | Archivo `.apk` en [Releases](https://github.com/KWONTOBI/AmpNest/releases) |
+| Android 8.0 o posterior (dispositivo ARM de 64 bits) | Archivo `.apk` en [Releases](https://github.com/KWONTOBI/AmpNest/releases) |
 | Windows 10 / 11 (64 bits) | `.msi` (recomendado) o `.exe` en [Releases](https://github.com/KWONTOBI/AmpNest/releases) |
 
 AmpNest no está en Google Play. Descarga los archivos de Android y Windows solo desde la página de Releases de este repositorio.
@@ -299,7 +319,7 @@ Para actualizar, instala el archivo nuevo encima del anterior. Tus presets y aju
 
 ### Comprobar el valor SHA-256
 
-Cada versión publicada indica el valor SHA-256 de cada archivo (por ejemplo, en `SHA256SUMS.txt`). El valor de tu archivo debe coincidir exactamente. Cambia el nombre del archivo por el tuyo.
+Cada versión publicada indica el valor SHA-256 de cada archivo en `SHA256SUMS-android.txt` y `SHA256SUMS-windows.txt`. El valor de tu archivo debe coincidir exactamente. Cambia el nombre del archivo por el tuyo.
 
 Windows (PowerShell):
 
@@ -317,7 +337,7 @@ Si los valores no coinciden, no instales el archivo. Descárgalo de nuevo desde 
 
 ### Privacidad en resumen
 
-El desarrollador no recopila datos personales: no hay cuenta, ni servidores del desarrollador, ni analítica, ni anuncios, ni rastreo. Todo se queda en tu dispositivo. La copia de seguridad en Google Drive es opcional y va solo a una carpeta oculta de la app en tu propio Drive (en preparación: se activará cuando Google termine de revisar el inicio de sesión). Detalles: [Política de privacidad](https://kwontobi.github.io/AmpNest/privacy.html#es).
+El desarrollador no recopila datos personales: no hay cuenta, ni servidores del desarrollador, ni analítica, ni anuncios, ni rastreo. No se envía nada al desarrollador. Lo que creas se guarda en tu dispositivo; si está activada la copia de seguridad del propio dispositivo (iCloud o Google), puede incluirlo. La copia de seguridad en Google Drive es opcional y va solo a una carpeta oculta de la app en tu propio Drive. Detalles: [Política de privacidad](https://kwontobi.github.io/AmpNest/privacy.html#es).
 
 ### Soporte
 

@@ -29,8 +29,8 @@ Options:
 | Mode | What it does | Time (about) |
 |---|---|---|
 | `test` | Engine build with its unit tests, engine checks, desktop unit tests. No installers. | 15 min |
-| `installer` | `test` + app image, MSI + EXE, package checks, screenshots, self-tests, smoke tests, `SHA256SUMS.txt`, and an install / upgrade / uninstall test on a second clean Windows runner. Installers are kept as a run artifact for 2 days. | 30 min |
-| `draft-release` | `installer` + a **draft** release `AmpNest <version>` (tag `v<version>`) in this repository with the MSI, the EXE and `SHA256SUMS.txt`. A draft is visible only to people with write access. The owner reads it and presses **Publish release**. | 30 min |
+| `installer` | `test` + app image, MSI + EXE, package checks, screenshots, self-tests, smoke tests, `SHA256SUMS-windows.txt`, and an install / upgrade / uninstall test on a second clean Windows runner. Installers are kept as a run artifact for 2 days. | 30 min |
+| `draft-release` | `installer` + a **draft** release `AmpNest <version>` (tag `v<version>`) in this repository with the MSI, the EXE and `SHA256SUMS-windows.txt`. A draft is visible only to people with write access. The owner reads it and presses **Publish release**. | 30 min |
 
 Cost: GitHub-hosted standard runners are free for public repositories, so every mode costs nothing. The private
 repositories' GitHub Actions stay turned off; this workflow uses none of their minutes.
